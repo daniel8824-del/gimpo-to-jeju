@@ -6,15 +6,15 @@
 
 ![서해 상공](docs/1.jpg)
 
-<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0</sub>
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0, 이 작품에서 고치고 지도를 겹침. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. 비행기 모형: FlightGear A320-family, GPL-2.0</sub>
 
 ![김포공항을 떠나는 모습](docs/3.jpg)
 
-<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0</sub>
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0, 이 작품에서 고치고 지도를 겹침. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. 비행기 모형: FlightGear A320-family, GPL-2.0</sub>
 
 ![조종석에서 본 제주 활주로](docs/2.jpg)
 
-<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. 조종석 모형: FlightGear A320-family, GPL-2.0</sub>
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0, 이 작품에서 고치고 지도를 겹침. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. 비행기 모형: FlightGear A320-family, GPL-2.0</sub>
 
 ## 조종하기
 
@@ -79,10 +79,10 @@ npm run dev
 | 비행기와 조종석 | FlightGear [A320-family](https://github.com/legoboyvdlp/A320-family) © 2025 Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran, © 2026 Josh Davidson (Octal450), Matthew Maring (mattmaring), © 2025 Nia | GPL-2.0 |
 | 비행 물리 | [JSBSim](https://github.com/JSBSim-Team/jsbsim), [jsbsim-wasm](https://www.npmjs.com/package/@0x62/jsbsim-wasm) | LGPL-2.1, MIT |
 | A320 비행 자료 | JSBSim 의 `A320.xml` | 교육과 오락용. **이 자료를 팔 수 없음** |
-| 위성 사진 | [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **비영리로만** 쓰고, 고친 것도 같은 조건으로 나눔 |
+| 위성 사진 | [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **비영리로만** 쓰고, 고친 것도 같은 조건으로 나눔. 이 작품에서 화면에 그릴 때 고침(NOTICE.md) |
 | 길, 건물, 숲, 공항 바닥 | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 출처를 밝히고, 고친 자료도 같은 조건으로 나눔 |
 | 땅의 높낮이 | [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md): SRTM, GMTED2010(U.S. Geological Survey), ETOPO1(NOAA) | 출처 표시 |
 | 활주로 자리 | [OurAirports](https://ourairports.com/data/) | 공공 영역 |
 | 3D 화면 | [three.js](https://threejs.org) | MIT |
 
-고친 것과 원본 소스는 [NOTICE.md](NOTICE.md) 에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt) 에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 두 공항 둘레와 이륙한 뒤의 길목에서는 건물과 터미널을 OpenStreetMap 의 실제 바닥 모양으로 세웠습니다. 높이는 지도에 적힌 것을 쓰고, 적히지 않은 것은 넓이와 종류로 어림했습니다. 지도에 건물이 빠진 마을의 집과 비닐하우스, 그 밖의 지역의 건물은 위성 사진의 색을 보고 어림한 것입니다. 제주 관제탑은 지도에 표시가 없어 자리를 어림했습니다.
+고친 것과 원본 소스는 [NOTICE.md](NOTICE.md) 에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt) 에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 두 공항 둘레와 이륙한 뒤의 길목에서는 건물과 터미널을 OpenStreetMap 의 실제 바닥 모양으로 세웠습니다. 높이는 지도에 적힌 것을 쓰고, 층수만 있으면 층수로 셈하고, 둘 다 없으면 넓이와 종류로 어림했습니다. 지도에 건물이 빠진 마을의 집과 비닐하우스는 위성 사진의 색을 보고, 주택가에서는 지도의 길 양쪽을 따라 어림해 세웠습니다. 그 밖의 지역의 건물도 사진의 색을 보고 어림한 것입니다. 제주 관제탑은 지도에 표시가 없어 자리와 높이(62 m)를 어림했습니다. 위성 사진에 찍힌 두 공항의 활주로는 옆의 풀밭으로 덮고, 이 프로그램의 활주로를 그렸습니다.
