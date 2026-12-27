@@ -1,0 +1,14 @@
+// 김포에서 제주까지의 위성 사진(EOX Sentinel-2 cloudless 2020)과 지형 높이(AWS terrain tiles, terrarium)를 받아 public/earth 에 둔다. 받은 것은 건너뛴다.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/earth');
+const X = (lon, z) => Math.floor(((lon + 180) / 360) * 2 ** z), Y = (lat, z) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
+const WIDE = [122, 31.5, 131.5, 40], ROUTE = [125.7, 33.0, 127.4, 37.85], GMP = [126.55, 37.36, 127.12, 37.72], CJU = [126.12, 33.2, 126.98, 33.6], GMP2 = [126.72, 37.5, 126.88, 37.62], CJU2 = [126.38, 33.44, 126.56, 33.55];
+const plan = { sat: [[6, WIDE], [7, WIDE], [8, WIDE], [9, WIDE], [10, [124.6, 32.6, 128.6, 38.4]], [11, ROUTE], [12, ROUTE], [13, GMP], [13, CJU], [14, GMP], [14, CJU]], dem: [[6, WIDE], [7, WIDE], [8, WIDE], [9, WIDE], [10, [124.6, 32.6, 128.6, 38.4]], [11, ROUTE], [12, GMP], [12, CJU]] };
+void GMP2; void CJU2;
+const url = { sat: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/GoogleMapsCompatible/${z}/${y}/${x}.jpg`, dem: (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png` };
+const jobs = [], index = { sat: [], dem: [] };
+for (const k of ['sat', 'dem']) { const seen = new Set(); for (const [z, [w, s, e, n]] of plan[k]) for (let x = X(w, z); x <= X(e, z); x++) for (let y = Y(n, z); y <= Y(s, z); y++) { const id = z + '/' + x + '/' + y; if (!seen.has(id)) { seen.add(id); jobs.push([k, z, x, y]); index[k].push(id); } } }
+console.log('타일', index.sat.length, index.dem.length); let done = 0, bytes = 0, bad = [];
+async function work() { for (;;) { const j = jobs.pop(); if (!j) return; const [k, z, x, y] = j, f = `${OUT}/${k}/${z}/${x}/${y}.${k === 'sat' ? 'jpg' : 'png'}`; if (!fs.existsSync(f)) { let ok = false; for (let t = 0; t < 4 && !ok; t++) { try { const r = await fetch(url[k](z, x, y)); if (!r.ok) throw Error(r.status); const b = Buffer.from(await r.arrayBuffer()); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); ok = true; } catch (e) { await new Promise((q) => setTimeout(q, 600 * (t + 1))); if (t === 3) bad.push(j.join('/') + ' ' + e.message); } } } if (fs.existsSync(f)) bytes += fs.statSync(f).size; if (++done % 400 === 0) console.log(done, (bytes / 1e6).toFixed(0) + 'MB'); } }
+await Promise.all(Array.from({ length: 8 }, work)); const miss = new Set(bad.map((b) => b.split(' ')[0]));
+for (const k of ['sat', 'dem']) index[k] = index[k].filter((i) => !miss.has(k + '/' + i)); fs.writeFileSync(OUT + '/index.json', JSON.stringify(index)); console.log('끝', (bytes / 1e6).toFixed(0) + 'MB', '못 받음', bad.length, bad.slice(0, 5));

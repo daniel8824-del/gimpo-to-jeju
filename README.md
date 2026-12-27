@@ -1,0 +1,81 @@
+# 김포에서 제주까지
+
+에어버스 A320의 기장석에 앉아 김포에서 제주까지 나는 비행 시뮬레이터입니다. 자동 조종으로 구경할 수도 있고, 직접 몰아 내릴 수도 있습니다.
+
+**[바로 열기](https://daniel8824-del.github.io/gimpo-to-jeju/)** (윈도우와 맥의 크롬, 엣지. 처음 열 때 약 100MB를 받습니다. 키보드가 있는 컴퓨터에서 여세요)
+
+![서해 상공](docs/1.jpg)
+
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0</sub>
+
+![조종석에서 본 제주 활주로](docs/2.jpg)
+
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 조종석 모형: FlightGear A320-family, GPL-2.0</sub>
+
+## 조종하기
+
+화살표나 W, S 를 누르면 자동 조종이 꺼지고 직접 조종이 됩니다. V, F, G, B, R 은 직접 조종일 때만 듣습니다.
+
+| 키 | 하는 일 |
+|---|---|
+| 화살표 | 조종간. 아래를 누르면 기수가 올라갑니다 |
+| W, S | 엔진 힘 올리기, 내리기 |
+| V, F | 플랩 펴기, 접기 |
+| Q, E | 방향타(땅에서 방향 잡기) |
+| G | 바퀴(하늘에서만) |
+| B | 감속판 |
+| R | 역추력. 내린 뒤 빠르게 달릴 때 눌러 속도를 줄입니다 |
+| Space | 브레이크 |
+| A | 자동 조종 켜고 끄기 |
+| C, 1~6 | 시점 바꾸기 |
+| N | 다음 장면(이륙, 상승, 순항, 착륙) |
+| P | 멈춤 |
+
+## 내려받아 켜기
+
+자료가 커서 `index.html` 을 두 번 누르는 것만으로는 열리지 않습니다. 윈도우와 맥 모두 방법은 같습니다.
+
+1. [Node.js](https://nodejs.org) 의 LTS 판을 설치합니다.
+2. 이 쪽 위의 초록색 **Code** 단추에서 **Download ZIP** 을 받아 압축을 풉니다.
+3. 풀린 폴더에서 터미널을 엽니다. 윈도우 11은 폴더의 빈 곳을 오른쪽 단추로 눌러 **터미널에서 열기** 를 고릅니다.
+4. 아래 두 줄을 차례로 칩니다. 브라우저가 저절로 열립니다.
+
+```
+npm install
+npm run dev
+```
+
+끌 때는 터미널에서 Ctrl 과 C 를 함께 누릅니다. 윈도우에서 `npm` 을 실행할 수 없다고 나오면 `npm` 대신 `npm.cmd` 라고 치면 됩니다.
+
+## 고쳐 보기
+
+클로드 같은 AI에게 이 저장소의 주소를 주고 부탁해 보세요.
+
+> 이 저장소를 읽고, 구름을 더 많게 하려면 어디를 고쳐야 하는지 쉬운 말로 알려줘.
+
+| 파일 | 하는 일 |
+|---|---|
+| `src/sim.js` | 비행 물리와 조종 법칙 |
+| `src/auto.js` | 자동 조종 |
+| `src/geo.js` | 공항과 지나가는 길 |
+| `src/clouds.js`, `src/atmo.js` | 구름과 하늘빛 |
+| `src/screens.js` | 조종석의 화면들 |
+| `src/earth.js` | 위성 사진과 땅 |
+
+## 이용 조건
+
+코드와 비행기 모형은 **GPL-2.0** 입니다. 고쳐서 나눠 줄 때는 소스도 같은 조건으로 공개해야 합니다. [LICENSE](LICENSE)
+
+위성 사진과 JSBSim 의 A320 비행 자료에는 따로 조건이 있어, **이 저장소를 그대로 팔거나 돈벌이에 쓸 수 없습니다.**
+
+| 쓴 곳 | 자료 | 조건 |
+|---|---|---|
+| 비행기와 조종석 | FlightGear [A320-family](https://github.com/legoboyvdlp/A320-family) © 2025 Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran, © 2026 Josh Davidson (Octal450), Matthew Maring (mattmaring), © 2025 Nia | GPL-2.0 |
+| 비행 물리 | [JSBSim](https://github.com/JSBSim-Team/jsbsim), [jsbsim-wasm](https://www.npmjs.com/package/@0x62/jsbsim-wasm) | LGPL-2.1, MIT |
+| A320 비행 자료 | JSBSim 의 `A320.xml` | 교육과 오락용. **이 자료를 팔 수 없음** |
+| 위성 사진 | [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **비영리로만** 쓰고, 고친 것도 같은 조건으로 나눔 |
+| 땅의 높낮이 | [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md): SRTM, GMTED2010(U.S. Geological Survey), ETOPO1(NOAA) | 출처 표시 |
+| 활주로 자리 | [OurAirports](https://ourairports.com/data/) | 공공 영역 |
+| 3D 화면 | [three.js](https://threejs.org) | MIT |
+
+고친 것과 원본 소스는 [NOTICE.md](NOTICE.md) 에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt) 에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 건물과 터미널은 어림으로 세운 것입니다.

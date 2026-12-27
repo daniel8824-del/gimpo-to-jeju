@@ -1,0 +1,56 @@
+이 프로그램에 들어 있는 다른 사람의 프로그램과 허락 원문
+
+==== three.js 0.188.0 ==== https://threejs.org
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+==== @0x62/jsbsim-wasm 1.2.4-beta.4 (JSBSim 을 브라우저에서 부르는 부분) ==== https://github.com/0x62/jsbsim-wasm
+MIT License
+
+Copyright (c) 2026 Benedict Lewis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==== JSBSim 1.2.4 (assets/jsbsim_wasm-*.wasm) ==== https://github.com/JSBSim-Team/jsbsim
+GNU Lesser General Public License 2.1. 원문은 jsbsim/LICENSE-JSBSim.txt
+이 wasm 에 해당하는 소스 전체(고침 파일과 짓는 대본까지)는 이 저장소의 릴리스에서 받을 수 있다:
+https://github.com/daniel8824-del/gimpo-to-jeju/releases/tag/v1.0.0
+  jsbsim-wasm-6c09d24-source.tar.gz   짓는 대본, patches/jsbsim-emscripten-compat.patch, 짓는 법(README.md)
+  JSBSim-1a2e114-source.tar.gz        JSBSim 소스. 위의 vendor/jsbsim 자리에 풀어 넣는다
+원래 자리: https://github.com/0x62/jsbsim-wasm/tree/6c09d246ac31a6aa6643608c611a5cdb24231d44
+고친 JSBSim 으로 바꾸려면 위 소스로 wasm 을 다시 짓고 node_modules/@0x62/jsbsim-wasm/dist/wasm 의 파일을 갈아 끼운 뒤 npm run build 를 한다.

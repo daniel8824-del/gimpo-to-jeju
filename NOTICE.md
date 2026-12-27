@@ -1,0 +1,21 @@
+# 가져온 것과 고친 것
+
+## A320-family (GPL-2.0)
+
+- 원본: https://github.com/legoboyvdlp/A320-family 의 커밋 5f03ec47266e223f613dc52fca0d6731f8266948
+- 저작권: © 2025 Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran. 파일 머리에 따로 적힌 것: © 2026 Josh Davidson (Octal450), Matthew Maring (mattmaring), © 2025 Nia.
+- 바꾸기 전 원본: [이 저장소의 v1.0.0 릴리스](https://github.com/daniel8824-del/gimpo-to-jeju/releases/tag/v1.0.0)에 `A320-family-5f03ec4-used.tar.gz` 로 함께 두었습니다. 변환에 쓴 66개 파일과 허락 원문입니다. 바꾸는 도구는 `tools/fgconvert.mjs` 입니다.
+- 고친 것(2026-12-26): FlightGear 의 XML 과 AC3D 모형을 `tools/fgconvert.mjs` 로 바꿔 `public/a320/model.json`, `model.bin` 과 그림들로 만들었습니다. 지상 장비, 사람, 입자 효과는 뺐습니다. 화면 여섯에 뜨는 내용은 `src/screens.js` 에서 새로 그렸습니다.
+- 다시 만들기: 위 압축을 풀어 나온 폴더를 `vendor/A320-family` 로 옮기고 `node tools/fgconvert.mjs`
+
+## JSBSim 의 A320 자료
+
+- 원본: `public/jsbsim/aircraft/A320/A320.orig.xml`. 파일 머리에 교육과 오락용이며 이 모형을 팔 수 없다고 적혀 있습니다. GPL 이 아니라 이 조건을 따릅니다.
+- 고친 것(2026-12-26): `A320.xml` 에서 승강타 힘과 플랩 양력을 `tools/tunefdm.mjs` 로 보정했습니다.
+- JSBSim 의 허락 원문은 `public/jsbsim/LICENSE-JSBSim.txt` 에 있습니다. 브라우저용 꾸러미는 npm 의 `@0x62/jsbsim-wasm` 1.2.4-beta.4 를 고치지 않고 씁니다. 그에 해당하는 소스 전체는 [v1.0.0 릴리스](https://github.com/daniel8824-del/gimpo-to-jeju/releases/tag/v1.0.0)의 `jsbsim-wasm-6c09d24-source.tar.gz`(고침 파일, 짓는 대본)와 `JSBSim-1a2e114-source.tar.gz`(JSBSim, `vendor/jsbsim` 자리에 풀어 넣음)입니다. 원래 자리는 https://github.com/0x62/jsbsim-wasm/tree/6c09d246ac31a6aa6643608c611a5cdb24231d44 입니다.
+
+## 위성 사진과 지형
+
+- `public/earth/sat`: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020). CC BY-NC-SA 4.0(https://creativecommons.org/licenses/by-nc-sa/4.0/). 고치지 않았습니다. 비영리로만 쓸 수 있고, 고친 것도 같은 조건으로 나눠야 합니다. GPL 이 아니라 이 조건을 따릅니다. `docs` 의 그림에도 이 사진이 보입니다.
+- `public/earth/dem`: AWS Terrain Tiles. SRTM 과 GMTED2010 은 U.S. Geological Survey, ETOPO1 은 NOAA. 자세한 출처는 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- 다시 받기: `node tools/getearth.mjs`
