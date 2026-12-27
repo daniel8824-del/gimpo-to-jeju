@@ -2,15 +2,19 @@
 
 에어버스 A320의 기장석에 앉아 김포에서 제주까지 나는 비행 시뮬레이터입니다. 자동 조종으로 구경할 수도 있고, 직접 몰아 내릴 수도 있습니다.
 
-**[바로 열기](https://daniel8824-del.github.io/gimpo-to-jeju/)** (윈도우와 맥의 크롬, 엣지. 처음 열 때 약 100MB를 받습니다. 키보드가 있는 컴퓨터에서 여세요)
+**[바로 열기](https://daniel8824-del.github.io/gimpo-to-jeju/)** (윈도우와 맥의 크롬, 엣지. 처음 열 때 약 100MB를 받습니다. 키보드가 있는 컴퓨터에서 여세요. 컴퓨터가 느리면 화질을 스스로 낮춥니다)
 
 ![서해 상공](docs/1.jpg)
 
-<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0</sub>
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0</sub>
+
+![김포공항을 떠나는 모습](docs/3.jpg)
+
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0</sub>
 
 ![조종석에서 본 제주 활주로](docs/2.jpg)
 
-<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 조종석 모형: FlightGear A320-family, GPL-2.0</sub>
+<sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. 조종석 모형: FlightGear A320-family, GPL-2.0</sub>
 
 ## 조종하기
 
