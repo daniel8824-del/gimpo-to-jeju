@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { wasmModuleUrl, wasmBinaryUrl } from '@0x62/jsbsim-wasm/wasm';
 import { createSim, controls, DT } from './sim.js';
 import { Auto, VR, V1 } from './auto.js';
-import { GMP, CJU, ROUTE, offset, onRunway, vec, clamp, wrap, D2R, FT } from './geo.js';
+import { GMP, CJU, ROUTE, offset, onRunway, vec, clamp, wrap, D2R, FT, grab } from './geo.js';
 import { Atmosphere, SUN, CAMH } from './atmo.js';
 import { Earth, NIGHT, mat as landMat } from './earth.js';
 import { Clouds, OFF } from './clouds.js';
@@ -90,7 +90,7 @@ addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', 
   size(); $('go').hidden = true; const say = (t) => { $('load').textContent = t; };
   earth = await new Earth(BASE, R).init(); world.add(atmo.sky, earth.group, ports.group);
   // 조종석을 받는 동안 첫 장면의 땅을 미리 만든다
-  const p0 = offset(GMP.rw, GMP.rw.hdg, 120), eye = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 1.2, 700000), az = (GMP.rw.hdg + 205) * D2R; eye.position.set(-Math.sin(az) * 47, GMP.elev + 5, Math.cos(az) * 47); eye.lookAt(0, GMP.elev + 4, 0); eye.updateMatrixWorld(); eye.matrixWorldInverse.copy(eye.matrixWorld).invert(); sunAt(SC[0].sun); earth.origin(p0.lat, p0.lon); earth.update(eye, innerHeight / 2 / Math.tan(23 * D2R), 0, true); [sim, a320] = await Promise.all([createSim({ readText: async (f) => { const r = await fetch(BASE + 'jsbsim/' + f); if (!r.ok) throw new Error(f); return r.text(); }, moduleUrl: wasmModuleUrl, wasmUrl: wasmBinaryUrl }), loadA320(BASE + 'a320/', (p) => say('조종석을 준비하고 있습니다 ' + Math.round(p * 100) + '%'))]); world.add(a320.wsun, a320.whemi); scr = new Screens(a320.air.root);
+  const p0 = offset(GMP.rw, GMP.rw.hdg, 120), eye = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 1.2, 700000), az = (GMP.rw.hdg + 205) * D2R; eye.position.set(-Math.sin(az) * 47, GMP.elev + 5, Math.cos(az) * 47); eye.lookAt(0, GMP.elev + 4, 0); eye.updateMatrixWorld(); eye.matrixWorldInverse.copy(eye.matrixWorld).invert(); sunAt(SC[0].sun); earth.origin(p0.lat, p0.lon); earth.update(eye, innerHeight / 2 / Math.tan(23 * D2R), 0, true); [sim, a320] = await Promise.all([createSim({ readText: (f) => grab(BASE + 'jsbsim/' + f, 'text'), moduleUrl: wasmModuleUrl, wasmUrl: wasmBinaryUrl }), loadA320(BASE + 'a320/', (p) => say('조종석을 준비하고 있습니다 ' + Math.round(p * 100) + '%'))]); world.add(a320.wsun, a320.whemi); scr = new Screens(a320.air.root);
   await open(0); a320.feed(s, c, auto, 0.02); a320.air.props['gear/gear[1]/position-norm'] = 1; a320.air.update(0); { const b = new THREE.Box3(); a320.air.root.updateMatrixWorld(true); a320.air.root.traverse((o) => { if (o.isMesh && /^MLGWheels/.test(o.name)) b.expandByObject(o); }); const inv = a320.body.getWorldPosition(new THREE.Vector3()).y; lift = -(b.min.y - inv) - (s.aglFt - 0) * FT; if (!Number.isFinite(lift)) lift = 0; window.__lift = [lift, b.min.y, s.aglFt]; }
   mode = 'title'; setView('front'); $('cap').classList.remove('on'); requestAnimationFrame((t) => { last = t; frame(t); }); for (let i = 0; i < 200 && (i < 12 || earth.rough); i++) { say('김포의 풍경을 펼치고 있습니다'); await new Promise((r) => setTimeout(r, 60)); } earth.live = true; $('go').hidden = false; $('load').textContent = '소리가 나옵니다. 언제든 화살표 글쇠를 누르면 직접 조종합니다';
 })().catch((e) => { $('load').textContent = '시작하지 못했습니다: ' + e.message; throw e; });

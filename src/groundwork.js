@@ -1,10 +1,10 @@
 // 땅을 만드는 일꾼(화면과 따로 돈다): 사진 칸을 또렷하게 키우고, 지도 자료를 그려 넣고, 지형, 건물, 나무의 모양을 만들어 보낸다.
 import earcut from 'three/src/extras/lib/earcut.js';
-import { ecef, onRunway, flatten, lonOf, latOf, mpp, GMP, CJU, D2R, clamp } from './geo.js';
+import { ecef, onRunway, flatten, lonOf, latOf, mpp, GMP, CJU, D2R, clamp, grab } from './geo.js';
 import { unpack, HEAD, SLIP, ZT, UNIT, AREA, LINES, BLD } from './osm.js';
 import { paint, mask, hash, along } from './paint.js';
-let base, SAT, DEM, OSM; const N = 32, memo = (f, max) => { const m = new Map(); return (k) => { let v = m.get(k); if (v) { m.delete(k); m.set(k, v); return v; } v = f(k); m.set(k, v); if (max && m.size > max) m.delete(m.keys().next().value); return v; }; };
-const pixels = async (url, S) => { const i = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(S, S), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); i.close(); return g.getImageData(0, 0, S, S).data; };
+let base, SAT, DEM, OSM; const N = 32, memo = (f, max) => { const m = new Map(); return (k) => { let v = m.get(k); if (v) { m.delete(k); m.set(k, v); return v; } v = f(k); m.set(k, v); v?.catch?.(() => m.delete(k)); if (max && m.size > max) m.delete(m.keys().next().value); return v; }; };
+const pixels = async (url, S) => { const i = await createImageBitmap(await grab(url, 'blob'), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(S, S), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); i.close(); return g.getImageData(0, 0, S, S).data; };
 const sat = memo((k) => (SAT.has(k) ? pixels(base + 'earth/sat/' + k + '.jpg', 256).then((p) => heal(p, ...k.split('/').map(Number))) : Promise.resolve(null)), 220);
 // 이 프로그램의 활주로(OurAirports 자리)는 사진의 활주로와 많게는 50 m 어긋난다. 사진에 찍힌 활주로는 옆의 풀밭을 거울처럼 옮겨 지운다. [활주로, 시작 쪽과 끝 쪽에서 사진의 활주로가 벗어난 거리, 지울 반너비]
 const SCAR = [[GMP.rw, -51, -34, 44], [GMP.rw2, 5, -32, 50], [CJU.rw, 23, -7, 44], [CJU.rw2, -21, -4, 42]];
@@ -22,7 +22,7 @@ async function terrain(z, x, y) { const W = N + 3, hg = await heights(z, x, y, 2
 
 // 2. 지도 자료 한 칸(확대 12단계). 1/16 로 나눈 자리마다 무엇이 걸치는지 적어 둔다
 const cell = memo((k) => (OSM.has(k) ? load(k) : Promise.resolve(null)), 12);
-async function load(k) { const b = new Uint8Array(await (await fetch(base + 'ground/' + k.replace('/', '-') + '.bin')).arrayBuffer()), at = new TextEncoder().encode(HEAD).length, u = new Uint8Array(await new Response(new Blob([b.subarray(at)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), C = unpack(u); [C.x, C.y] = k.split('/').map(Number); C.m = mpp(latOf(C.y + 0.5, ZT), ZT) / UNIT; C.g = Array.from({ length: 256 }, () => ({ area: [], line: [], bld: [] }));
+async function load(k) { const b = new Uint8Array(await grab(base + 'ground/' + k.replace('/', '-') + '.bin', 'arrayBuffer')), at = new TextEncoder().encode(HEAD).length, u = new Uint8Array(await new Response(new Blob([b.subarray(at)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), C = unpack(u); [C.x, C.y] = k.split('/').map(Number); C.m = mpp(latOf(C.y + 0.5, ZT), ZT) / UNIT; C.g = Array.from({ length: 256 }, () => ({ area: [], line: [], bld: [] }));
   C.put = (n, i, p, e) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let j = 0; j < p.length; j += 2) { a = Math.min(a, p[j]); c = Math.max(c, p[j]); b = Math.min(b, p[j + 1]); d = Math.max(d, p[j + 1]); } e /= C.m; const S = UNIT / 16; for (let y = clamp(((b - e) / S) | 0, 0, 15); y <= clamp(((d + e) / S) | 0, 0, 15); y++) for (let x = clamp(((a - e) / S) | 0, 0, 15); x <= clamp(((c + e) / S) | 0, 0, 15); x++) C.g[y * 16 + x][n].push(i); };
   C.area.forEach((a, i) => { for (const r of a.r) { C.put('area', i, r, 3); break; } if (a.r.length > 1) for (let q = 1; q < a.r.length; q++) C.put('area', i, a.r[q], 3); }); C.line.forEach((l, i) => C.put('line', i, l.p, l.w / 2 + 7));
   C.bld.forEach((b, i) => stand(C, b, i)); await fill(C); C.own = (l) => { const p = l.p, i = (p.length >> 2) * 2, lat = latOf(C.y + p[i + 1] / UNIT, ZT), lon = lonOf(C.x + p[i] / UNIT, ZT); return [GMP, CJU].some((a) => [a.rw, a.rw2].some((R) => { const q = onRunway(R, { lat, lon }); return Math.abs(q.cross) < 60 && q.along > -500 && q.along < R.len + 500; })); }; return C; }

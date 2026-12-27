@@ -1,5 +1,8 @@
 // 지구 위의 자리 계산. 거리는 m, 각도는 도.
 export const D2R = Math.PI / 180, R2D = 180 / Math.PI, FT = 0.3048, NM = 1852, KT = 0.514444;
+// 자료를 받는다. 받다가 끊기면 조금 쉬었다가 다시 받는다(모두 여섯 번, 10초쯤). 칸이 수천 장이라 느린 곳에서는 몇 장이 한 번에 안 온다
+export async function again(f) { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 4) throw e; await new Promise((q) => setTimeout(q, 320 * 2 ** i * (0.7 + Math.random() * 0.6))); } }
+export const grab = (u, kind) => again(async () => { const r = await fetch(u); if (!r.ok) throw Error(r.status + ' ' + u); return r[kind](); });
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const wrap = (a) => ((a % 360) + 540) % 360 - 180; // -180..180
 const A = 6378137, E2 = 0.00669437999014;

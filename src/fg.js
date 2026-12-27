@@ -1,11 +1,12 @@
 // FlightGear 기체를 그대로 움직인다: 속성(props) 값 → 바늘, 스위치, 조종면. 정의는 tools/fgconvert.mjs 가 원본 XML 에서 옮긴 것이다.
 import * as THREE from 'three';
+import { again, grab } from './geo.js';
 const D2R = Math.PI / 180, cl = (v, a, b) => (a !== undefined && v < a ? a : b !== undefined && v > b ? b : v);
 const lerpTab = (t, x) => { if (x <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, p] = t[i - 1], [b, q] = t[i]; return b === a ? q : p + ((x - a) / (b - a)) * (q - p); } return t[t.length - 1][1]; };
 
 export async function loadAircraft(base, onProgress = () => {}) {
-  const [def, buf] = await Promise.all([fetch(base + 'model.json').then((r) => r.json()), fetch(base + 'model.bin').then((r) => r.arrayBuffer())]);
-  let done = 0; const tex = await Promise.all(def.images.map((n) => new THREE.TextureLoader().loadAsync(base + n).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; onProgress(++done / def.images.length); return t; })));
+  const [def, buf] = await Promise.all([grab(base + 'model.json', 'json'), grab(base + 'model.bin', 'arrayBuffer')]);
+  let done = 0; const tex = await Promise.all(def.images.map((n) =>again(() => new THREE.TextureLoader().loadAsync(base + n)).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; onProgress(++done / def.images.length); return t; })));
   const alpha = await Promise.all(tex.map((t) => hasAlpha(t.image)));
   const mats = def.mats.map((m) => { const c = new THREE.MeshPhongMaterial({ side: m.two ? THREE.DoubleSide : THREE.FrontSide, shininess: Math.max(4, (m.sh || 0) * 0.5) }); const [r, g, b] = m.rgb || [1, 1, 1];
     c.color.setRGB(r, g, b, THREE.SRGBColorSpace); if (m.img >= 0) { c.map = tex[m.img]; c.userData.src = def.images[m.img].replace(/^\d+-/, ''); c.color.setScalar(Math.max(0.75, Math.min(1, Math.max(r, g, b) * 1.15))); }
