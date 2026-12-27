@@ -19,3 +19,10 @@
 - `public/earth/sat`: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020). CC BY-NC-SA 4.0(https://creativecommons.org/licenses/by-nc-sa/4.0/). 고치지 않았습니다. 비영리로만 쓸 수 있고, 고친 것도 같은 조건으로 나눠야 합니다. GPL 이 아니라 이 조건을 따릅니다. `docs` 의 그림에도 이 사진이 보입니다.
 - `public/earth/dem`: AWS Terrain Tiles. SRTM 과 GMTED2010 은 U.S. Geological Survey, ETOPO1 은 NOAA. 자세한 출처는 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 - 다시 받기: `node tools/getearth.mjs`
+
+## 지도 자료 (OpenStreetMap)
+
+- `public/ground`: © OpenStreetMap contributors, ODbL 1.0(https://opendatacommons.org/licenses/odbl/1-0/). 저작권 안내는 https://www.openstreetmap.org/copyright 에 있습니다. GPL 이 아니라 이 조건을 따릅니다. 출처를 밝혀야 하고, 이 자료를 고쳐 나눠 줄 때도 ODbL 로 나눠야 합니다.
+- 원본: Geofabrik 의 남한 발췌본(https://download.geofabrik.de/asia/south-korea.html) 2026-12-26 판.
+- 고친 것(2026-12-27): 김포와 제주공항 둘레, 이륙한 뒤의 길목에 있는 길, 건물, 숲, 밭, 물, 공항 바닥만 골라 지도 칸마다 한 파일로 줄였습니다. 자리는 약 0.5 m 로 어림했고, 높이가 없는 건물은 넓이와 종류로 높이를 어림해 넣었습니다. 활주로에 닿는 유도로의 끝은 이 프로그램의 활주로까지 이었습니다. 제주 관제탑은 지도에 이름이 없어 터미널 앞의 작은 건물 자리로 어림했습니다. 담는 짜임은 `src/osm.js` 에 있습니다.
+- 다시 받기: `node --max-old-space-size=12000 tools/getosm.mjs` (약 300MB 를 받아 `out/osm` 에 둡니다)

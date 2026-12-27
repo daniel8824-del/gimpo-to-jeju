@@ -61,6 +61,8 @@ npm run dev
 | `src/clouds.js`, `src/atmo.js` | 구름과 하늘빛 |
 | `src/screens.js` | 조종석의 화면들 |
 | `src/earth.js` | 위성 사진과 땅 |
+| `src/groundwork.js`, `src/paint.js` | 가까운 땅의 길, 밭, 건물, 나무 |
+| `src/osm.js`, `tools/getosm.mjs` | 지도 자료를 담는 짜임과 받는 도구 |
 
 ## 이용 조건
 
@@ -74,8 +76,9 @@ npm run dev
 | 비행 물리 | [JSBSim](https://github.com/JSBSim-Team/jsbsim), [jsbsim-wasm](https://www.npmjs.com/package/@0x62/jsbsim-wasm) | LGPL-2.1, MIT |
 | A320 비행 자료 | JSBSim 의 `A320.xml` | 교육과 오락용. **이 자료를 팔 수 없음** |
 | 위성 사진 | [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **비영리로만** 쓰고, 고친 것도 같은 조건으로 나눔 |
+| 길, 건물, 숲, 공항 바닥 | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 출처를 밝히고, 고친 자료도 같은 조건으로 나눔 |
 | 땅의 높낮이 | [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md): SRTM, GMTED2010(U.S. Geological Survey), ETOPO1(NOAA) | 출처 표시 |
 | 활주로 자리 | [OurAirports](https://ourairports.com/data/) | 공공 영역 |
 | 3D 화면 | [three.js](https://threejs.org) | MIT |
 
-고친 것과 원본 소스는 [NOTICE.md](NOTICE.md) 에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt) 에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 건물과 터미널은 어림으로 세운 것입니다.
+고친 것과 원본 소스는 [NOTICE.md](NOTICE.md) 에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt) 에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 두 공항 둘레와 이륙한 뒤의 길목에서는 건물과 터미널을 OpenStreetMap 의 실제 바닥 모양으로 세웠습니다. 높이는 지도에 적힌 것을 쓰고, 적히지 않은 것은 넓이와 종류로 어림했습니다. 지도에 건물이 빠진 마을의 집과 비닐하우스, 그 밖의 지역의 건물은 위성 사진의 색을 보고 어림한 것입니다. 제주 관제탑은 지도에 표시가 없어 자리를 어림했습니다.
