@@ -2,8 +2,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/earth');
 const X = (lon, z) => Math.floor(((lon + 180) / 360) * 2 ** z), Y = (lat, z) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
-const WIDE = [122, 31.5, 131.5, 40], ROUTE = [125.7, 33.0, 127.4, 37.85], GMP = [126.55, 37.36, 127.12, 37.72], CJU = [126.12, 33.2, 126.98, 33.6], GMP2 = [126.72, 37.5, 126.88, 37.62], CJU2 = [126.38, 33.44, 126.56, 33.55];
-const plan = { sat: [[6, WIDE], [7, WIDE], [8, WIDE], [9, WIDE], [10, [124.6, 32.6, 128.6, 38.4]], [11, ROUTE], [12, ROUTE], [13, GMP], [13, CJU], [14, GMP], [14, CJU]], dem: [[6, WIDE], [7, WIDE], [8, WIDE], [9, WIDE], [10, [124.6, 32.6, 128.6, 38.4]], [11, ROUTE], [12, GMP], [12, CJU]] };
+const WIDE = [122, 31.5, 131.5, 40], ROUTE = [125.7, 33.0, 127.4, 37.85], GMP = [126.55, 37.36, 127.12, 37.72], CJU = [126.12, 33.2, 126.98, 33.6], GMP2 = [126.72, 37.5, 126.88, 37.62], CJU2 = [126.38, 33.44, 126.56, 33.55], UP = [126.739, 37.0205, 127.0015, 37.36]; // UP: 이륙한 뒤 올라가는 길
+const plan = { sat: [[6, WIDE], [7, WIDE], [8, WIDE], [9, WIDE], [10, [124.6, 32.6, 128.6, 38.4]], [11, ROUTE], [12, ROUTE], [13, GMP], [13, CJU], [14, GMP], [14, CJU], [13, UP], [14, UP]], dem: [[6, WIDE], [7, WIDE], [8, WIDE], [9, WIDE], [10, [124.6, 32.6, 128.6, 38.4]], [11, ROUTE], [12, GMP], [12, CJU]] };
 void GMP2; void CJU2;
 const url = { sat: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/GoogleMapsCompatible/${z}/${y}/${x}.jpg`, dem: (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png` };
 const jobs = [], index = { sat: [], dem: [] };
