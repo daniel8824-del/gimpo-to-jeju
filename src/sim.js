@@ -9,13 +9,14 @@ export const controls = () => ({ pitch: 0, roll: 0, yaw: 0, thr: 0, flaps: 0, ge
 export async function createSim({ readText, moduleUrl, wasmUrl }) {
   const texts = await Promise.all(FILES.map(readText)); let sdk, t, law;
   const get = (p) => sdk.getPropertyValue(p), set = (p, v) => sdk.setPropertyValue(p, v);
-  async function reset({ lat, lon, altFt, kts = 0, hdg = 0, gamma = 0, alpha = 3, elevFt = 0, c }) {
+  // trim: 그 속도와 자세를 지키는 승강타의 몫. 주면 플랩도 이미 펴진 채로, 기수가 출렁이지 않고 시작한다(배우기)
+  async function reset({ lat, lon, altFt, kts = 0, hdg = 0, gamma = 0, alpha = 3, elevFt = 0, trim, c }) {
     sdk = await JSBSimSdk.create({ moduleUrl, wasmUrl, log: { console: false } }); FILES.forEach((f, i) => sdk.writeDataFile(f, texts[i]));
     sdk.configurePaths({ rootDir: '/runtime', aircraftPath: 'aircraft', enginePath: 'engine', systemsPath: 'systems' }); if (!sdk.loadModel('A320')) throw new Error('A320 모델을 읽지 못했습니다'); sdk.setDt(DT);
     set('ic/terrain-elevation-ft', elevFt); set('ic/lat-geod-deg', lat); set('ic/long-gc-deg', lon); set('ic/h-sl-ft', altFt ?? elevFt + 9); set('ic/psi-true-deg', hdg); set('ic/theta-deg', 0); set('ic/phi-deg', 0);
     if (kts) { set('ic/vc-kts', kts); set('ic/beta-deg', 0); set('ic/gamma-deg', gamma); set('ic/alpha-deg', alpha); }
     law = { th: kts ? gamma + alpha : 0, ph: 0, i: 0 }; out(c); sdk.runIc(); set('propulsion/set-running', -1);
-    set('gear/gear-pos-norm', c.gear); t = 0; law.brake = !kts; if (!kts) for (let i = 0; i < 8 / DT; i++) { out({ ...c, thr: 0, brake: 1 }); sdk.run(); }
+    set('gear/gear-pos-norm', c.gear); t = 0; if (trim !== undefined) { law.i = trim; set('fcs/flap-pos-deg', FLAP[c.flaps] * 40); } law.brake = !kts; if (!kts) for (let i = 0; i < 8 / DT; i++) { out({ ...c, thr: 0, brake: 1 }); sdk.run(); }
   }
   function out(c) {
     for (const e of [0, 1]) set('fcs/throttle-cmd-norm[' + e + ']', clamp(c.thr, 0, 1));
@@ -37,7 +38,7 @@ export async function createSim({ readText, moduleUrl, wasmUrl }) {
   }
   const state = () => { const ias = get('velocities/vc-kts'), vn = get('velocities/v-north-fps'), ve = get('velocities/v-east-fps'), gs = Math.hypot(vn, ve) * 0.592484, hdg = (get('attitude/psi-deg') + 360) % 360, wow = [0, 1, 2].map((i) => get('gear/unit[' + i + ']/WOW') > 0);
     return { t, lat: get('position/lat-geod-deg'), lon: get('position/long-gc-deg'), altFt: get('position/h-sl-ft'), aglFt: get('position/h-agl-ft'), ias, gs, tas: get('velocities/vtrue-kts'), mach: get('velocities/mach'), fpm: get('velocities/h-dot-fps') * 60, pitch: get('attitude/theta-deg'), roll: get('attitude/phi-deg'), hdg, trk: gs > 5 ? (Math.atan2(ve, vn) * 57.29578 + 360) % 360 : hdg, alpha: get('aero/alpha-deg'), beta: get('aero/beta-deg'), p: get('velocities/p-rad_sec'), q: get('velocities/q-rad_sec'), r: get('velocities/r-rad_sec'), ny: get('accelerations/Ny'), nz: -get('accelerations/n-pilot-z-norm'),
-      n1: [get('propulsion/engine[0]/n1'), get('propulsion/engine[1]/n1')], n2: [get('propulsion/engine[0]/n2'), get('propulsion/engine[1]/n2')], thrust: get('propulsion/engine[0]/thrust-lbs'), fuel: get('propulsion/total-fuel-lbs') * 0.4536, ff: get('propulsion/engine[0]/fuel-flow-rate-pps') * 1633, weight: get('inertia/weight-lbs') * 0.4536, flap: get('fcs/flap-pos-norm'), gear: get('gear/gear-pos-norm'), spoil: get('fcs/speedbrake-pos-norm'), elev: get('fcs/elevator-pos-norm'), ail: get('fcs/left-aileron-pos-norm'), rud: get('fcs/rudder-pos-norm'), wow, ground: wow[1] || wow[2], law: { ...law } }; };
+      n1: [get('propulsion/engine[0]/n1'), get('propulsion/engine[1]/n1')], n2: [get('propulsion/engine[0]/n2'), get('propulsion/engine[1]/n2')], thrust: get('propulsion/engine[0]/thrust-lbs'), fuel: get('propulsion/total-fuel-lbs') * 0.4536, ff: get('propulsion/engine[0]/fuel-flow-rate-pps') * 1633, weight: get('inertia/weight-lbs') * 0.4536, flap: get('fcs/flap-pos-norm'), gear: get('gear/gear-pos-norm'), spoil: get('fcs/speedbrake-pos-norm'), elev: get('fcs/elevator-pos-norm'), ail: get('fcs/left-aileron-pos-norm'), rud: get('fcs/rudder-pos-norm'), wow, body: [0, 4, 5, 6, 7, 8].some((i) => get('gear/unit[' + i + ']/WOW') > 0) /* 앞바퀴, 엔진 둘, 날개 끝 둘, 기수가 땅에 닿음 */, ground: wow[1] || wow[2], law: { ...law } }; };
   return { reset, step, state, get, set, setGround: (ft) => set('position/terrain-elevation-asl-ft', ft), hold: (th, ph) => { law.th = th; law.ph = ph; } };
 }
 export { wrap };
