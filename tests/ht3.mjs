@@ -1,0 +1,11 @@
+import {fly} from './ht.mjs';let bad=0;
+const P={pull:2.8,cut:32,kx:.2,kt:2},X={...P,offs:12};
+const t=async(n,id,v,o,must)=>{const r=await fly(id,v,o),f=r.rows.split(' | ').filter(x=>x[0]==='X').map(x=>x.split(' ')[1]);const ok=must===null?r.pass:!r.pass&&must.every(m=>f.includes(m));if(!ok)bad++;console.log(ok?'ok ':'!! ',n,'→',r.pass?'합격':'불합격 '+f.join(','),r.note)};
+await t('좋은 이륙','to',0,{},null);await t('좋은 착륙','ld',0,P,null);await t('좋은 옆바람','xw',0,X,null);await t('좋은 엔진고장','eng',0,{},null);for(let v=0;v<4;v++)await t('좋은 판단'+v,'rto',v,{},null);for(let v=0;v<2;v++)await t('좋은 복행'+v,'ga',v,{},null);
+await t('일찍 듦','to',0,{vr:125},['rot']);await t('늦게 듦','to',0,{vr:156},['rot']);await t('바퀴 안 올림','to',0,{nogear:1},['gear']);await t('기수 22도','to',0,{pitch:22},['pitch']);await t('기수 7도','to',0,{pitch:7},['pitch']);await t('추력 부족','to',0,{lowthr:.7},['power']);
+await t('경고 무시하고 이륙','rto',0,{stop:false},['dec']);await t('엔진 정지인데 이륙','rto',1,{stop:false},['dec']);await t('V1 뒤에 멈춤','rto',3,{stop:true},['dec']);await t('목록에 없는 주의에 멈춤','rto',2,{stop:true},['dec']);await t('늦은 중단','rto',1,{delay:12},['when']);await t('역추력 안 씀','rto',1,{norev:1},['how']);
+await t('고장 뒤 멈춤','eng',0,{stop:true},['go']);await t('고장 뒤 기수 18도','eng',0,{pitch:18},['pitch']);await t('고장 뒤 바퀴 안 올림','eng',0,{nogear:1},['gear']);
+await t('빠른 접근','ld',0,{...P,v:158},['stable']);await t('안 당김','ld',0,{...P,fl:0},['sink']);await t('옆으로 치우침','ld',0,{...P,offs:14},['line']);await t('추력 남김','ld',0,{...P,keep:.3},['idle']);
+await t('옆바람 기수 안 맞춤','xw',0,{...X,nodecrab:1},['crab']);
+await t('복행 안 함','ga',0,{noga:1},['toga']);await t('늦은 복행','ga',0,{delay:9},['toga']);await t('플랩 다 접음','ga',0,{flap:0},['flap']);await t('바퀴 먼저','ga',0,{gearfirst:1},['gear']);
+console.log('어긋남',bad);

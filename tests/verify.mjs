@@ -1,0 +1,16 @@
+// 검증 시험. node verify.mjs flight [초당 계산 횟수] | points | cert | atmos  → out/v-*.json
+const [,,job,hz]=process.argv;if(hz)globalThis.HZ=+hz;
+const fs=await import('node:fs');const {sim}=await import('./hs.mjs');const {controls,DT}=await import('../src/sim.js');const {GMP,offset,onRunway,FT,KT}=await import('../src/geo.js');
+fs.mkdirSync('out',{recursive:true});const save=(n,o)=>fs.writeFileSync('out/v-'+n+'.json',JSON.stringify(o));
+if(job==='flight'){const {full}=await import('./vf.mjs');const {start,lof,td,log}=await full();const seg=f=>log.filter(f),av=(L,k)=>L.reduce((a,b)=>a+b[k],0)/L.length;
+ const ic=seg(q=>q.ph==='takeoff'&&q.agl>50&&q.agl<1500),c1=seg(q=>q.ph==='climb'&&q.ias>240&&q.alt<9800),c2=seg(q=>q.ph==='climb'&&q.ias>270&&q.alt>12000),d2=seg(q=>q.ph==='descent'&&q.alt>12000&&q.alt<22000),cr=seg(q=>q.ph==='cruise'),fa=seg(q=>q.ph==='approach'&&q.agl<1000&&q.agl>100);
+ save('flight-'+(hz||120),{to_v_lof:lof.ias*KT,to_d_tof:(lof.x-start.x)/1000,to_acc_tof:lof.gs*KT/(lof.t-start.t),ic_va_avg:av(ic,'ias')*KT,ic_vs_avg:av(ic,'fpm')*.00508,cl_v_cas_const:av(c2,'ias')*KT,cl_vs_avg_pre_cas:av(c1,'fpm')*.00508,cl_vs_avg_cas_const:av(c2,'fpm')*.00508,de_v_cas_const:av(d2,'ias')*KT,de_vs_avg_cas_const:av(d2,'fpm')*.00508,cr_v_cas_mean:av(cr,'ias')*KT,cr_v_mach_mean:av(cr,'m'),cr_h_mean:av(cr,'alt')*.0003048,fa_va_avg:av(fa,'ias')*KT,fa_vs_avg:av(fa,'fpm')*.00508,fa_agl:Math.atan(-av(fa,'fpm')/av(fa,'gs')/101.27)*57.2958,ld_v_app:td.ias*KT,ld_d_brk:(td.slow.x-td.x)/1000,ld_acc_brk:-(td.gs-td.slow.gs)*KT/(td.slow.t-td.t),t:log.at(-1).t,fuel:log[0].w-log.at(-1).w,td_fpm:td.fpm,td_x:td.x})}
+if(job==='cert'){const {level}=await import('./vp.mjs');const o={};
+ // 연료를 가득 채워 약 72톤. 이륙 거리는 35피트까지, 한 엔진 상승은 130초를 날려 뒤 60초의 에너지(높이+빠르기) 늘어난 양으로 잰다
+ for(const w of [0,1]){const rw=GMP.rw,c={...controls(),flaps:2},r0=sim.reset;const fill=()=>{if(w)for(const i of [0,1])sim.set('propulsion/tank['+i+']/contents-lbs',23900)};
+  await sim.reset({...offset(rw,rw.hdg,120),hdg:rw.hdg,elevFt:GMP.elev/FT,c});fill();let s=sim.state();sim.hold(s.pitch,0);let x0=null;const vr=w?151:143;for(let t=0;t<90;t+=DT){sim.setGround(GMP.elev/FT);c.thr=Math.min(1,c.thr+DT*.3);if(x0==null&&s.gs>1)x0=onRunway(rw,s).along;c.pitch=s.ias>vr&&s.pitch<14?1:0;c.yaw=-onRunway(rw,s).cross*.03;sim.step(c,null);s=sim.state();if(s.aglFt>44)break}
+  o['tod'+w]={m:onRunway(rw,s).along-x0,ias:s.ias,kg:s.weight}}
+ globalThis.FILL=1;for(const [k,a] of Object.entries({seg2:[155,1000,2,0,130,'climb',1],appr:[150,1000,3,0,130,'climb',1],seg2n:[150,1000,2,0,130,'climb',1]})){globalThis.FILL=k==='seg2n'?0:1;const q=await level(...a);o[k]={kg:q.w,ias:q.ias,grad:q.steady}}
+ save('cert',o);console.log(o)}
+if(job==='atmos'){const o=[];for(const h of [0,5000,10000,24000,35000]){await sim.reset({lat:35,lon:126,altFt:h||100,kts:250,hdg:0,elevFt:0,c:{...controls(),gear:0,thr:.5}});const H=(h||100)*.3048*6356766/(6356766+(h||100)*.3048),T=H<11000?288.15-.0065*H:216.65,P=H<11000?101325*(T/288.15)**5.25588:22632.06*Math.exp(-(H-11000)/6341.62);o.push({h,T:sim.get('atmosphere/T-R')/1.8,P:sim.get('atmosphere/P-psf')*47.8803,Ts:T,Ps:P,rho:sim.get('atmosphere/rho-slugs_ft3')*515.379,rs:P/287.053/T})}save('atmos',o);console.log(o)}
+if(job==='points')await import('./vp.mjs').then(m=>m);

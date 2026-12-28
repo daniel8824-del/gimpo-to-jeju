@@ -1,0 +1,13 @@
+// 네 단계(이륙 포함 다섯)를 사람처럼 늦게 누르고 늦게 떼는 봇으로 난다. node les.mjs [단계] [늦음] [기록 간격]
+import {sim} from './hs.mjs';import {LESSONS,Lesson} from '../src/lesson.js';import {hands,press,follow,resume,hit} from './hands.js';import {Auto} from '../src/auto.js';import {controls,DT} from '../src/sim.js';import {CJU,GMP,FT,onRunway} from '../src/geo.js';
+export async function fly(L,{lag=.5,off=.35,seed=1,log=0,wrong=0}={}){let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;const S=L.start,c={...controls(),...S.c};await sim.reset({...S.st(),c});let s=sim.state();const a=new Auto(S.ph,S.wp);a.on=false;a.iv=s.pitch;a.it=c.thr;if(S.ph==='approach')a.gs=true;sim.hold(s.pitch,0);
+ const les=new Lesson(L),keys=new Set(),q=[],o=[];let was=s.ground,vs=s.fpm,cur=null,due=0,want=null,td=null,lost=0,flips=0,last=0;
+ for(let t=0;t<600;t+=DT){const k=les.cue.k;if(k!==want){want=k;q.push([Math.max(t+(k?lag:off)*(.7+.6*rnd()),(q.at(-1)?.[0]??0)+.08),k]);flips++}if(q.length&&t>=q[0][0]){const want=q.shift()[1];if(cur)keys.delete(cur);cur=want;if(cur){keys.add(cur);if(a.on&&/Arrow|KeyW|KeyS/.test(cur)){a.on=false;sim.hold(s.pitch,s.roll)}if(cur==='KeyA'){if(a.on){a.on=false}else{a.on=true;resume(a,s,c)}}if(!a.on)press(cur,s,c)}}
+  let w=null;if(a.on){w=a.update(s,c,DT);a.want=w}else{hands(keys,null,s,c,a.phase,DT);follow(a,s)}
+  const rw=/approach|land/.test(L.id)?CJU:GMP;sim.setGround(L.id==='takeoff'?GMP.elev/FT:onRunway(CJU.rw,s).along<-300?0:CJU.elev/FT);sim.step(c,w);s=sim.state();
+  if(s.ground&&!was&&!td)td={fpm:-vs|0,ias:s.ias|0,along:onRunway(rw.rw,s).along|0,cross:+onRunway(rw.rw,s).cross.toFixed(1)};if(hit(s,was,vs))return{crash:1,t:t|0,step:les.i,td,o,vs:vs|0,body:s.body};was=s.ground;vs=s.fpm;
+  const i=les.i;les.update(s,c,a,DT);if(les.lost)lost+=DT;if(les.i!==i)o.push(`${t.toFixed(0)}s 걸음${i+1}끝(${(t-last).toFixed(0)}s) ias ${s.ias|0} alt ${s.altFt|0} fpm ${s.fpm|0} pitch ${s.pitch.toFixed(1)} roll ${s.roll.toFixed(1)}`)&&(last=t);
+  if(log&&(t/log|0)!==((t-DT)/log|0))o.push('   '+[t|0,les.i,s.ias|0,s.altFt|0,s.fpm|0,s.pitch.toFixed(1),s.roll.toFixed(1),c.thr.toFixed(2),onRunway(CJU.rw,s).cross|0,c.flaps,les.cue.k,les.cue.t].join(' '));
+  if(les.end)return{ok:1,t:t|0,td,lost:+lost.toFixed(1),keys:flips,cross:+onRunway(rw.rw,s).cross.toFixed(1),o}}
+ return{timeout:1,step:les.i,lost,cue:les.cue,o}}
+if(process.argv[1].endsWith('les.mjs')){const id=process.argv[2],lg=process.argv[3]&&+process.argv[3];for(const L of LESSONS)if(!id||id==='all'||L.id===id)for(const lag of lg?[lg]:[.3,.6,1])for(const seed of [1,7]){const r=await fly(L,{lag,off:lag*.7,seed,log:+process.argv[4]||0});const {o,...q}=r;console.log(L.id,lag,seed,JSON.stringify(q));if(id&&id!=='all')o.forEach(l=>console.log('  ',l))}process.exit()}

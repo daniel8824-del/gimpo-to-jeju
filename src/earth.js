@@ -2,6 +2,7 @@
 // 확대 14단계까지는 위성 사진이 있고, 지도 자료가 있는 곳은 17단계(한 점 약 0.5 m)까지 더 잘게 나눠 길과 지붕을 그려 넣는다.
 import * as THREE from 'three';
 import { ecef, D2R, GMP, CJU, onRunway, flatten, lonOf, latOf, grab } from './geo.js';
+import { SHADE, SHADEFN } from './shade.js';
 import { hazy, basis } from './airport.js';
 import { COVFN, COV, OFF, COVER } from './clouds.js';
 import { SKYFN, SUN, CAMH, LUT, SUNCOL, AMB } from './atmo.js';
@@ -17,20 +18,22 @@ float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1);
 float veil(float up){ return mix(1.,.25+.75*smoothstep(0.,16.,up),smoothstep(.24,.06,uSun.y)); }
 vec3 lamp(vec3 c,vec3 n,vec3 p,float s){ float cl=1.-.72*cover(p.xz+uSun.xz/max(uSun.y,.12)*(2000.-p.y)); return c*(uSunCol*max(dot(n,uSun),0.)*1.05*cl*s+uAmb*(.6+.38*n.y)); }\n`;
 export const mat = new THREE.ShaderMaterial({
-  uniforms: { map: { value: null }, mapP: { value: null }, uPT: { value: new THREE.Vector3() }, uMix: { value: 1 }, uFine: { value: 0 }, uT: { value: 0 }, uShift: SHIFT, ...SKY },
+  uniforms: { map: { value: null }, mapP: { value: null }, uPT: { value: new THREE.Vector3() }, uMix: { value: 1 }, uFine: { value: 0 }, uT: { value: 0 }, uShift: SHIFT, ...SHADE, ...SKY },
   vertexShader: LOGV + `attribute float h; varying vec2 vUv; varying vec3 vP,vN; varying float vH; void main(){ vUv=uv; vH=h; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w;
 #include <logdepthbuf_vertex>
 }`,
-  fragmentShader: LOGF + `uniform sampler2D map,mapP; uniform vec3 uPT; uniform float uT,uMix,uFine; uniform vec2 uShift; varying vec2 vUv; varying vec3 vP,vN; varying float vH;
+  fragmentShader: LOGF + SHADEFN + `uniform sampler2D map,mapP; uniform vec3 uPT; uniform float uT,uMix,uFine; uniform vec2 uShift; varying vec2 vUv; varying vec3 vP,vN; varying float vH;
 void main(){
 #include <logdepthbuf_fragment>
   vec3 to=vP-cameraPosition; float d=length(to); vec3 v=to/d; vec4 t=texture2D(map,vUv); if(uMix<1.) t=mix(texture2D(mapP,uPT.xy+vUv*uPT.z),t,uMix); vec3 c=tone(t.rgb); float l0=dot(c,vec3(.3,.6,.1));
   vec3 n=normalize(vN); vec2 g=vP.xz+uShift; float sea=smoothstep(.9,.25,vH)*smoothstep(-.004,.012,c.b-c.r*.85)*smoothstep(.16,.07,l0), wet=smoothstep(.36,.08,t.a)*smoothstep(17000.,9000.,d); sea=max(sea,wet);
   // 풀과 흙의 잔무늬. 무늬 한 칸이 화면의 두 점보다 작아지면 지워서 날아갈 때 반짝이지 않게 한다
   float pw=sqrt(length(dFdx(g))*length(dFdy(g))),f1=smoothstep(5000.,300.,d)*(1.-.72*uFine),soft=1.-.7*smoothstep(.55,.95,t.a); vec4 k4=smoothstep(vec4(.62),vec4(.26),pw/vec4(.42,1.1,2.6,5.3)); float gz=k4.x*(vn(g/.42)-.5)*.6+k4.y*(vn(g/1.1)-.5)*.68+k4.z*uFine*(vn(g/2.6)-.5)*.46+f1*((vn(g/17.)-.5)*.42+k4.w*(vn(g/5.3)-.5)*.3); c*=1.+(1.-sea)*soft*gz;
-  vec3 lit=lamp(c,n,vP,1.);
-  if(sea>.01){ float calm=1.-.72*wet; vec2 w=vec2(vn(g/23.+uT*.35)-vn(g/19.-uT*.3+9.),vn(g/21.-uT*.3+4.)-vn(g/27.+uT*.33+2.))*.5+vec2(vn(g/310.)-.5,vn(g/270.+7.)-.5)*.22; float k=1./(1.+d/2600.); vec3 m=normalize(vec3(w.x*(.10+.22*k)*calm,1.,w.y*(.10+.22*k)*calm)); vec3 r=reflect(v,m); r.y=abs(r.y); float F=.02+.98*pow(1.-max(dot(-v,m),0.),5.); F=mix(F,min(F,.55),.6);
-    float s=max(dot(r,uSun),0.); vec3 sg=uSunCol*(pow(s,420.)*9.+pow(s,60.)*.5); vec3 water=mix(vec3(.006,.022,.034),c*.45,wet)*(uSunCol*max(uSun.y,0.)+uAmb)+skyLut(r)*F*.8+sg*(F+.12); lit=mix(lit,water,sea); }
+  vec3 lit=lamp(c,n,vP,1.-planeShade(vP));
+  // 바다: 콕스와 멍크(1954)의 식으로 바람 5 m/s 의 물결 기울기를 정하고, 화소보다 큰 물결은 모양으로, 작은 물결은 거칠기로 넘긴다
+  if(sea>.01){ vec2 gw=max(abs(dFdx(g)),abs(dFdy(g))); float fp=max(gw.x,gw.y),ph=vn(g/160.)*7.,gu=.6+.8*vn(g/900.+uT*.004),L=74.,vr=.0286*gu*(vH>1.5||wet>.5?.3:1.),ro=.004*gu; vec2 m=vec2(0.); for(int i=0;i<9;i++){ float fi=float(i),a=.7+sin(fi*2.4)*.85,k=6.2832/L,on=smoothstep(.45,.12,fp/L),e=vr/9.; vec2 dr=vec2(cos(a),sin(a)); m+=dr*cos(dot(dr,g)*k+uT*sqrt(9.8*k)+ph*(1.+fi*.6))*sqrt(2.*e)*on; ro+=e*(1.-on*on); L*=.62; }
+    float sg=sqrt(ro),cv=max(dot(-v,normalize(vec3(-m.x,1.,-m.y))),.02),F=.02+.98*pow(1.-cv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5)); vec3 r=reflect(v,normalize(vec3(-m.x,1.,-m.y))); r.y=abs(r.y)+sg*.7; r=normalize(r);
+    vec3 hf=normalize(uSun-v); vec2 z=-hf.xz/max(hf.y,.05)-m; float P=exp(-dot(z,z)/ro)/(3.1416*ro),Fh=.02+.98*pow(1.-max(dot(hf,uSun),0.),5.); vec3 gl=uSunCol*min(3.1416*Fh*P/(4.*max(cv,.12)*pow(max(hf.y,.2),4.)),14.)*smoothstep(-.01,.03,uSun.y); vec3 water=mix(vec3(.006,.022,.034),c*.45,wet*.6)*(uSunCol*max(uSun.y,0.)+uAmb)+skyLut(r)*F*.9+gl; lit=mix(lit,water,sea); }
   gl_FragColor=vec4(haze(lit,v,d,vP.y),1.); }`,
 });
 // 지도 자료로 세운 건물. 멀어지면 낮은 것부터 땅으로 가라앉아 갑자기 사라지지 않는다. 벽의 창은 종류마다 다르다
@@ -89,7 +92,7 @@ export class Earth {
     if (at.length < 6) return null; const m = new THREE.InstancedMesh(BOX, BLD, at.length), B = basis(latOf(n.y + 0.5, n.z), lonOf(n.x + 0.5, n.z)), Q = new THREE.Matrix4(); at.forEach(([lat, lon, h, r, G, b, l, nb], i) => { ecef(lat, lon, h - 2, t); const tall = l > 112 && nb > 24 && rnd() < 0.42, W = tall ? 34 + rnd() * 26 : 11 + rnd() * 15, D = tall ? 11 + rnd() * 4 : 10 + rnd() * 12, H = tall ? 28 + rnd() * 38 : 6 + rnd() * rnd() * 26; Q.makeRotationY((((lat * 9000) | 0) % 5) * 0.22 + (rnd() < 0.2 ? 1.57 : 0)).scale(new THREE.Vector3(W, H, D)); M.copy(B).multiply(Q).setPosition(t[0] - n.c[0], t[1] - n.c[1], t[2] - n.c[2]); m.setMatrixAt(i, M); const q = tall ? 0.5 + rnd() * 0.14 : 0.3 + rnd() * 0.24; col.setRGB(q * (0.8 + r / l * 0.2), q * (0.8 + G / l * 0.2), q * (0.8 + b / l * 0.2)); m.setColorAt(i, col); }); m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); return m; }
   // ahead: 아직 못 만든 칸이 있어도 끝까지 내려가 한꺼번에 맡긴다(처음 켤 때와 시점을 바꿀 때). 맡기기만 하고, 넷이 다 될 때까지 화면에는 위 칸을 그대로 둔다
   update(cam, px, t = 0, ahead = false) {
-    this.frame++; this.t = t; const T0 = performance.now(); while (this.done.length && performance.now() - T0 < (this.live ? 4 : 40)) { const [n, f, d] = this.done.shift(); if (this.nodes.get(n.k) === n) f(d); }
+    this.frame++; this.t = t; const T0 = performance.now(); while (!this.hold && this.done.length && performance.now() - T0 < (this.live ? 4 : 40)) { const [n, f, d] = this.done.shift(); if (this.nodes.get(n.k) === n) f(d); }
     const F = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)), ball = new THREE.Sphere(); for (const o of this.drawn) o.visible = false; this.drawn = []; let shown = 0; const show = (m, c) => { this.place(m, c); m.visible = true; this.drawn.push(m); };
     const dist = (n) => { this.local(n.c, n.v); n.v.y += (n.lo + n.hi) / 2; n.used = this.frame; return Math.max(1, cam.position.distanceTo(n.v) - n.r * 0.75); };
     const visit = (n, draw = true) => { const d = dist(n); ball.set(n.v, n.r * 1.05 + (n.hi - n.lo) / 2 + (n.osm ? 90 : 20)); const see = F.intersectsSphere(ball), far = see ? 0 : 1e7; this.want(n, far + d / n.r);
