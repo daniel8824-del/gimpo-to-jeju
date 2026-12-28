@@ -18,7 +18,7 @@
 
 ## 조종하기
 
-화살표나 W, S 를 누르면 자동 조종이 꺼지고 직접 조종이 됩니다. V, F, G, B, R 은 직접 조종일 때만 듣습니다.
+화살표나 W, S를 누르면 자동 조종이 꺼지고 직접 조종이 됩니다. V, F, G, B, R은 직접 조종일 때만 듣습니다.
 
 | 키 | 하는 일 |
 |---|---|
@@ -41,25 +41,25 @@
 
 <sub>위성 사진: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0, 이 작품에서 고치고 지도를 겹침. 지도 자료: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. 비행기 모형: FlightGear A320-family, GPL-2.0</sub>
 
-첫 화면에서 **배우기** 를 누르고 단계를 고릅니다. 화면 아래의 글쇠에 불이 켜지면 누르고, 꺼지면 뗍니다. 왼쪽 아래의 큰 계기에서는 지금 볼 곳에 테두리가 둘립니다.
+첫 화면에서 **배우기**를 누르고 단계를 고릅니다. 화면 아래의 글쇠에 불이 켜지면 누르고, 꺼지면 뗍니다. 왼쪽 아래의 큰 계기에서는 지금 볼 곳에 테두리가 둘립니다.
 
 | 단계 | 하는 일 | 걸리는 시간 |
 |---|---|---|
-| 1. 이륙 | 힘을 올리고, 가운데 선을 따라 달리고, 기수를 들고, 바퀴를 넣습니다 | 1분 |
-| 2. 상승과 선회 | 왼쪽으로 돌고, 정한 고도에서 수평으로 날고, 속도를 맞춥니다 | 1분 반 |
-| 3. 자동비행 맡기기 | 자동 조종에 맡기고, 계기의 글자를 읽고, 다시 직접 몹니다 | 30초 |
-| 4. 접근 | 속도를 줄이고, 플랩과 바퀴를 내리고, 활주로와 한 줄이 되어 내려갑니다 | 4분 |
-| 5. 착륙 | 활주로에 내려 역추력과 브레이크로 멈춥니다 | 2분 반 |
+| 1. 이륙 | 힘을 올리고, 가운데 선을 따라 달리고, 기수를 들고, 바퀴를 넣습니다 | 약 1분 |
+| 2. 상승과 선회 | 왼쪽으로 돌고, 정한 고도에서 수평으로 날고, 속도를 맞춥니다 | 약 1분 반 |
+| 3. 자동비행 맡기기 | 자동 조종에 맡기고, 계기의 글자를 읽고, 다시 직접 몹니다 | 약 40초 |
+| 4. 접근 | 속도를 줄이고, 플랩과 바퀴를 내리고, 활주로와 한 줄이 되어 내려갑니다 | 약 4분 |
+| 5. 착륙 | 활주로에 내려 역추력과 브레이크로 멈춥니다 | 약 2분 반 |
 
 부딪히면 그 단계를 처음부터 다시 합니다. 점수는 없고, 마친 단계의 표시는 창을 닫으면 지워집니다.
 
 ## 내려받아 켜기
 
-자료가 커서 `index.html` 을 두 번 누르는 것만으로는 열리지 않습니다. 윈도우와 맥 모두 방법은 같습니다.
+자료가 커서 `index.html`을 두 번 누르는 것만으로는 열리지 않습니다. 윈도우와 맥 모두 방법은 같습니다.
 
-1. [Node.js](https://nodejs.org) 의 LTS 판을 설치합니다.
-2. 이 쪽 위의 초록색 **Code** 단추에서 **Download ZIP** 을 받아 압축을 풉니다.
-3. 풀린 폴더에서 터미널을 엽니다. 윈도우 11은 폴더의 빈 곳을 오른쪽 단추로 눌러 **터미널에서 열기** 를 고릅니다.
+1. [Node.js](https://nodejs.org)의 LTS 판을 설치합니다.
+2. 이 쪽 위의 초록색 **Code** 단추에서 **Download ZIP**을 받아 압축을 풉니다.
+3. 풀린 폴더에서 터미널을 엽니다. 윈도우 11은 폴더의 빈 곳을 오른쪽 단추로 눌러 **터미널에서 열기**를 고릅니다.
 4. 아래 두 줄을 차례로 칩니다. 브라우저가 저절로 열립니다.
 
 ```
@@ -67,7 +67,7 @@ npm install
 npm run dev
 ```
 
-끌 때는 터미널에서 Ctrl 과 C 를 함께 누릅니다. 윈도우에서 `npm` 을 실행할 수 없다고 나오면 `npm` 대신 `npm.cmd` 라고 치면 됩니다.
+끌 때는 터미널에서 Ctrl과 C를 함께 누릅니다. 윈도우에서 `npm`을 실행할 수 없다고 나오면 `npm` 대신 `npm.cmd` 라고 치면 됩니다.
 
 ## 고쳐 보기
 
@@ -89,19 +89,19 @@ npm run dev
 
 ## 이용 조건
 
-코드와 비행기 모형은 **GPL-2.0** 입니다. 고쳐서 나눠 줄 때는 소스도 같은 조건으로 공개해야 합니다. [LICENSE](LICENSE)
+코드와 비행기 모형은 **GPL-2.0**입니다. 고쳐서 나눠 줄 때는 소스도 같은 조건으로 공개해야 합니다. [LICENSE](LICENSE)
 
-위성 사진과 JSBSim 의 A320 비행 자료에는 따로 조건이 있어, **이 저장소를 그대로 팔거나 돈벌이에 쓸 수 없습니다.**
+위성 사진과 JSBSim의 A320 비행 자료에는 따로 조건이 있어, **이 저장소를 그대로 팔거나 돈벌이에 쓸 수 없습니다.**
 
 | 쓴 곳 | 자료 | 조건 |
 |---|---|---|
 | 비행기와 조종석 | FlightGear [A320-family](https://github.com/legoboyvdlp/A320-family) © 2025 Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran, © 2026 Josh Davidson (Octal450), Matthew Maring (mattmaring), © 2025 Nia | GPL-2.0 |
 | 비행 물리 | [JSBSim](https://github.com/JSBSim-Team/jsbsim), [jsbsim-wasm](https://www.npmjs.com/package/@0x62/jsbsim-wasm) | LGPL-2.1, MIT |
-| A320 비행 자료 | JSBSim 의 `A320.xml` | 교육과 오락용. **이 자료를 팔 수 없음** |
+| A320 비행 자료 | JSBSim의 `A320.xml` | 교육과 오락용. **이 자료를 팔 수 없음** |
 | 위성 사진 | [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **비영리로만** 쓰고, 고친 것도 같은 조건으로 나눔. 이 작품에서 화면에 그릴 때 고침(NOTICE.md) |
 | 길, 건물, 숲, 공항 바닥 | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 출처를 밝히고, 고친 자료도 같은 조건으로 나눔 |
 | 땅의 높낮이 | [AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md): SRTM, GMTED2010(U.S. Geological Survey), ETOPO1(NOAA) | 출처 표시 |
 | 활주로 자리 | [OurAirports](https://ourairports.com/data/) | 공공 영역 |
 | 3D 화면 | [three.js](https://threejs.org) | MIT |
 
-고친 것과 원본 소스는 [NOTICE.md](NOTICE.md) 에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt) 에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 두 공항 둘레와 이륙한 뒤의 길목에서는 건물과 터미널을 OpenStreetMap 의 실제 바닥 모양으로 세웠습니다. 높이는 지도에 적힌 것을 쓰고, 층수만 있으면 층수로 셈하고, 둘 다 없으면 넓이와 종류로 어림했습니다. 지도에 건물이 빠진 마을의 집과 비닐하우스는 위성 사진의 색을 보고, 주택가에서는 지도의 길 양쪽을 따라 어림해 세웠습니다. 그 밖의 지역의 건물도 사진의 색을 보고 어림한 것입니다. 제주 관제탑은 지도에 표시가 없어 자리와 높이(62 m)를 어림했습니다. 위성 사진에 찍힌 두 공항의 활주로는 옆의 풀밭으로 덮고, 이 프로그램의 활주로를 그렸습니다.
+고친 것과 원본 소스는 [NOTICE.md](NOTICE.md)에, 프로그램의 허락 원문은 [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt)에 적었습니다. 실제 비행 훈련용이 아니며, 에어버스와 아무 관계가 없습니다. 두 공항 둘레와 이륙한 뒤의 길목에서는 건물과 터미널을 OpenStreetMap의 실제 바닥 모양으로 세웠습니다. 높이는 지도에 적힌 것을 쓰고, 층수만 있으면 층수로 셈하고, 둘 다 없으면 넓이와 종류로 어림했습니다. 지도에 건물이 빠진 마을의 집과 비닐하우스는 위성 사진의 색을 보고, 주택가에서는 지도의 길 양쪽을 따라 어림해 세웠습니다. 그 밖의 지역의 건물도 사진의 색을 보고 어림한 것입니다. 제주 관제탑은 지도에 표시가 없어 자리와 높이(62 m)를 어림했습니다. 위성 사진에 찍힌 두 공항의 활주로는 옆의 풀밭으로 덮고, 이 프로그램의 활주로를 그렸습니다.

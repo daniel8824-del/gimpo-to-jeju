@@ -71,17 +71,17 @@ const FINE = [1, 0.75, 0.55, 0.42]; let fine = 0, slow = 0;
 function pace(t) { if (Q.get('pr') || fine > 2 || mode === 'pause' || document.hidden || fade < 0.99 || hold > 0 || t > 3) { slow = 0; return; } slow = Math.max(0, slow + (t > 0.03 ? t : -t * 0.7)); if (slow > 1.6) { slow = 0; fine++; size(); } }
 function size() { const pr = Math.min(devicePixelRatio, Number(Q.get('pr')) || 1.5) * FINE[fine]; R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); const w = R.domElement.width, h = R.domElement.height; post.size(w, h); clouds.size(w, h); } addEventListener('resize', size);
 // 교관의 자리: 크게 보는 비행 계기와 볼 곳의 테두리, 할 일 한 줄, 지금 누를 글쇠와 바로잡는 말
-const LOOK = { spd: [16, 124, 124, 424], alt: [438, 112, 144, 418], att: [136, 150, 308, 372], hdg: [134, 556, 312, 72], loc: [182, 526, 216, 38], gs: [434, 226, 36, 218], fma: [10, 10, 418, 46] }; // 계기 그림(640 x 640) 위의 자리
+const LOOK = { spd: [16, 124, 124, 424], alt: [438, 112, 144, 418], att: [136, 150, 308, 372], hdg: [134, 556, 312, 72], loc: [168, 523, 244, 44], gs: [430, 213, 44, 244], both: [168, 213, 306, 354], fma: [10, 10, 418, 46] }; // 계기 그림(640 x 640) 위의 자리
 const CAPS = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }, cap = (k) => CAPS[k] ?? k.replace('Key', ''); let shown = '';
 function teach() {
   const { L, i, end, lost, cue, step: p } = les, key = [L.id, i, lost, cue.k, cue.t].join('|'); if (key === shown) return; shown = key;
   $('t-name').textContent = L.name; $('t-dots').innerHTML = L.steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'here' : ''}"></i>`).join(''); $('t-say').textContent = lost ? '많이 벗어났습니다. 다시 하기를 권합니다' : les.say; $('t-cue').textContent = cue.t;
-  const k = $('t-key'), dim = p?.key ? p.key.split(' ').map(cap).join(' ') : ''; k.hidden = end; k.textContent = cue.k ? cap(cue.k) : dim; k.className = cue.k ? 'on' : dim ? '' : 'none'; $('t-go').hidden = !end && !lost; $('t-next').hidden = !end || L === LESSONS.at(-1);
+  const k = $('t-key'), dim = p?.key ? p.key.split(' ').map(cap).join(' ') : ''; k.hidden = end; k.textContent = cue.k ? cap(cue.k) : dim; k.className = cue.k ? 'on' : dim ? '' : 'none'; $('t-go').hidden = !end && !lost; $('teach').classList.toggle('go', end || lost); $('t-next').hidden = !end || L === LESSONS.at(-1);
   const r = LOOK[p?.look], g = $('ring'); g.hidden = !r; if (r) ['left', 'top', 'width', 'height'].forEach((q, n) => { g.style[q] = r[n] / 6.4 + '%'; });
 }
 function list(on) { $('go').hidden = on; $('lessons').hidden = !on; if (on) $('lessons').innerHTML = LESSONS.map((L, i) => `<button data-lesson="${i}"><b>${i + 1}. ${L.name}</b><span>${L.sub}</span>${passed.has(L.id) ? '<em>마침</em>' : ''}</button>`).join('') + '<button data-list="">돌아가기</button>'; }
 const BASE = import.meta.env.BASE_URL;
-function home(pick = false) { go(async () => { film = true; await open(SC[0]); list(pick); mode = 'title'; setView('front'); $('title').classList.remove('off'); $('bar').hidden = true; $('hint').hidden = true; $('cap').classList.remove('on'); }); }
+function home(pick = false) { go(async () => { film = true; await open(SC[0]); list(pick); mode = 'title'; label('pause', '멈춤'); setView('front'); $('title').classList.remove('off'); $('bar').hidden = true; $('hint').hidden = true; $('cap').classList.remove('on'); }); }
 async function begin(kind, L) { snd.start(); $('title').classList.add('off'); $('bar').hidden = false; if (L) return learn(L); film = kind === 'film'; await open(SC[0], kind === 'fly'); mode = 'fly'; if (kind === 'fly') take(true); }
 const VW = ['capt', 'wing', 'chase', 'side', 'front', 'pass'];
 function act(w) { idle = 0; if (w === 'view') { film = false; setView(VW[(VW.indexOf(view) + 1) % VW.length]); } if (w === 'auto') take(auto.on); if (w === 'next') next(); if (w === 'sound') $('bar').querySelector('[data-do=sound]').textContent = snd.toggle() ? '소리 끄기' : '소리 켜기'; if (w === 'pause') { if (mode === 'fly') mode = 'pause'; else if (mode === 'pause') mode = 'fly'; $('bar').querySelector('[data-do=pause]').textContent = mode === 'pause' ? '계속' : '멈춤'; } if (w === 'home') home(); if (w === 'again' && les) learn(les.L); if (w === 'list') home(true); }
