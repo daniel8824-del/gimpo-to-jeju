@@ -1,8 +1,16 @@
 // 배우기: 다섯 단계와 그 걸음을 표로 적고, 작은 상태 기계 하나가 그 표를 따라간다. 화면을 모른다.
-import { SC, fin } from './scenes.js';
-import { clamp, wrap, onRunway, CJU, GMP, FT, KT, D2R } from './geo.js';
+import { clamp, wrap, offset, onRunway, CJU, GMP, FT, KT, D2R } from './geo.js';
 import { VR, VAPP, CRZ } from './auto.js';
+const fin = (km) => offset(CJU.rw, CJU.rw.hdg + 180, km * 1000);
 const GLIDE = Math.tan(3 * D2R), RW = CJU.rw, num = (v) => Math.round(v).toLocaleString('en-US'), meters = (ft) => num(Math.round((ft * FT) / 10) * 10);
+
+// 단계의 시작 상태. main.js 의 장면과 같은 자리에서 시작하되, 기수가 출렁이지 않게 맞춘 값을 쓴다
+const gear0 = { gear: 0 }, SC = [
+  { id: 'takeoff', st: () => ({ ...offset(GMP.rw, GMP.rw.hdg, 120), hdg: GMP.rw.hdg, elevFt: GMP.elev / FT }), c: { flaps: 2 }, ph: 'takeoff', wp: 0 },
+  { id: 'climb', st: () => ({ lat: 37.17, lon: 126.83, altFt: 5200, kts: 250, hdg: 196, alpha: 2.9, gamma: 5.5, trim: 0.16 }), c: { ...gear0, thr: 0.85 }, ph: 'climb', wp: 2 },
+  { id: 'cruise', st: () => ({ lat: 34.95, lon: 126.17, altFt: 24000, kts: 290, hdg: 193, alpha: 1.7, trim: 0.085 }), c: { ...gear0, thr: 0.66 }, ph: 'cruise', wp: 4 },
+  { id: 'land', st: () => ({ ...fin(8.6), altFt: ((8600 + 350) * GLIDE) / FT + CJU.elev / FT + 10, kts: 139, hdg: CJU.rw.hdg, alpha: 5.3, gamma: -3, trim: 0.49, elevFt: 60 }), c: { gear: 1, flaps: 4, thr: 0.2 }, ph: 'approach', wp: 8 },
+];
 
 // 누를 글쇠. 한 번에 얼마나 누를지 셈해 그동안만 켜고, 끈 뒤에는 비행기가 다 대답할 때까지(wait 초) 같은 쪽을 다시 부르지 않는다.
 // 그래서 사람이 늦게 누르고 늦게 떼어도 누른 길이는 같고, 글쇠가 깜박이지 않는다. rate 는 1초 누르면 바뀌는 양, dead 는 이보다 작게 벗어나면 그냥 두는 양
@@ -12,7 +20,7 @@ const AXES = {
   pitch: { keys: ['ArrowUp', 'ArrowDown'], rate: 3.2, dead: 0.9, min: 0.35, wait: 2.4, max: 3.4 },
   roll: { keys: ['ArrowLeft', 'ArrowRight'], rate: 16, dead: 2.6, min: 0.35, wait: 2.4, max: 4 },
   gear: { keys: ['KeyG', 'KeyG'], once: true }, flaps: { keys: ['KeyF', 'KeyV'], once: true }, rev: { keys: ['KeyR', 'KeyR'], once: true }, ap: { keys: ['KeyA', 'KeyA'], once: true },
-  thr: { keys: ['KeyS', 'KeyW'], rate: 0.35, dead: 0.09, min: 0.35, wait: 3, max: 3.6 },
+  thr: { keys: ['KeyS', 'KeyW'], rate: 0.35, dead: 0.07, min: 0.35, wait: 3, max: 3.6 },
   lever: { keys: ['KeyS', 'KeyW'], hold: true }, brake: { keys: ['Space', 'Space'], hold: true },
 };
 const GAP = 0.3, BLINK = 0.35; // 글쇠와 글쇠 사이에 쉬는 시간, 한 번 켜면 적어도 켜 두는 시간
@@ -27,14 +35,15 @@ function ask(x, err) {
 }
 
 // 목표(goal)를 지금 값과 견주어 글쇠와 말로 바꾼다. goal: th 기수 또는 gam 길의 기울기, ph 기울기, spd 속도 또는 lever 힘, flaps, gear, rev, brake, ap, steer 활주로
-const LEVER = [0.555, 0.575, 0.515, 0.48, 0.457]; // 수평으로 그 속도를 지키는 힘. 플랩 0, 1, 2, 3, 끝까지
+const LEVER = [0.494, 0.438, 0.442, 0.443, 0.447]; // 이 비행 모형에서 수평으로 그 속도를 지키는 힘(재어 본 값). 플랩 0, 1, 2, 3, 끝까지
 const RULE = '글쇠에 불이 켜지면 누르고, 꺼지면 뗍니다', WAIT = '손을 떼고 비행기가 따라오기를 기다립니다';
 const fly = (goal, calm = '좋습니다. 그대로 둡니다', words = {}) => (s, c, x) => {
   const g = goal(s, c, x), e = {}, A = x.auto; if (c.spoil && !A.on && !/rollout|stop/.test(A.phase)) e.spoil = -1; const th = g.th ?? (g.gam === undefined ? undefined : g.gam + x.h.al);
   if (g.steer) { const to = -clamp(onRunway(g.steer, s).cross / Math.max(8, s.gs * KT) / 6 / D2R, -6, 6); e.yaw = (to - wrap(s.hdg - g.steer.hdg) - s.r / D2R) / (0.6 + 6.2 * Math.exp(-(((s.gs - 55) / 45) ** 2))); } // 1초 누르면 돌아가는 각은 빠르기마다 다르다(재어 본 값)
-  const pitch = th === undefined ? 0 : th - (s.ground ? s.pitch : s.law.th), roll = g.ph === undefined || s.ground ? 0 : g.ph - s.law.ph; if (Math.abs(s.roll) > 32) Object.assign(e, { roll, pitch }); else Object.assign(e, { pitch, roll });
+  const pitch = th === undefined ? 0 : th - (s.ground ? s.pitch : s.law.th), r0 = g.ph === undefined || s.ground ? 0 : g.ph - s.law.ph, roll = g.ph === 0 && Math.abs(r0) > 1.6 ? Math.sign(r0) * Math.max(2.7, Math.abs(r0)) : r0; /* 수평으로 되돌릴 때는 작은 기울기도 남기지 않는다. 1.5도 아래는 저절로 수평이 된다 */ if (Math.abs(s.roll) > 32) Object.assign(e, { roll, pitch }); else Object.assign(e, { pitch, roll });
   if (g.gear !== undefined) e.gear = g.gear - c.gear; if (g.flaps !== undefined) e.flaps = g.flaps - c.flaps; if (g.rev) e.rev = 1 - c.rev; if (g.ap) e.ap = A.on ? 0 : 1;
-  if (g.lever !== undefined) e.lever = g.lever - c.thr; else if (g.spd) e.thr = clamp(LEVER[c.flaps] + (c.gear ? 0.115 : 0) + (g.gam ?? 0) * 0.064 + (g.spd - s.ias - x.h.acc * 5) * 0.02, 0, 1) - c.thr;
+  if (g.lever !== undefined) e.lever = g.lever - c.thr; else if (g.spd) e.thr = clamp(LEVER[c.flaps] + (c.flaps ? 0 : clamp((s.altFt - 5000) / 19000, 0, 1) * 0.258) + (c.gear ? 0.06 : 0) + (g.gam ?? 0) * 0.092 + (g.spd - s.ias - x.h.acc * 5) * 0.0135, 0, 1) - c.thr; if (g.spd && g.lever === undefined && x.h.acc > -0.5 && s.ias > g.spd + 7 && c.thr > 0.02 && e.thr <= 0) e.thr = Math.min(e.thr, -0.08); // 많이 빠른데 줄지 않으면 조금 남은 힘도 뺀다
+ 
   if (g.brake) e.brake = 1;
   const on = ask(x, e), h = x.h, late = Object.keys(e).some((a) => AXES[a].rate && Math.abs(e[a]) > AXES[a].dead * 1.3 && x.now < (h.rest[a] ?? 0));
   if (!on) return { k: null, t: x.now < 2.5 ? RULE : x.now < h.off || (late && h.did) ? WAIT : late ? RULE : typeof calm === 'function' ? calm(s, c, x) : calm };
@@ -61,15 +70,16 @@ const toHdg = (s, hdg, lim = 20) => clamp(wrap(hdg - s.trk - rate(s) * 2) * 1.2,
 // 활주로 한가운데 줄로: 6초 뒤에 꽤 벗어날 것 같으면 고치기 시작해 거의 맞을 때까지. 기울일 때는 적어도 4도(그보다 작게는 누를 수 없다)
 const toLine = (s, x) => {
   const V = s.gs * KT, o = onRunway(RW, s), v = V * Math.sin(wrap(s.trk - RW.hdg) * D2R), far = Math.max(7, (RW.len - 1200 - o.along) * 0.003); if (Math.abs(o.cross + v * 6) > far) x.h.line = true; else if (Math.abs(o.cross + v * 3) < far * 0.4 && Math.abs(v) < 1) x.h.line = false;
-  if (!x.h.line) return 0; const turn = wrap(RW.hdg - Math.asin(clamp((o.cross + v * 1.5) * 0.08 / V, -0.36, 0.36)) / D2R - s.trk - rate(s) * 2); return Math.abs(turn) < 0.7 ? 0 : Math.sign(turn) * clamp(Math.abs(turn) * 1.4, 4, 15);
+  if (!x.h.line) return 0; const turn = wrap(RW.hdg - Math.asin(clamp((o.cross + v * 3) * 0.07 / V, -0.36, 0.36)) / D2R - s.trk - rate(s) * 3); return Math.abs(turn) < 0.7 ? 0 : Math.sign(turn) * clamp(Math.abs(turn) * 1.4, 4, 15);
 };
 const dots = (s) => { const o = onRunway(RW, s); return { loc: Math.atan2(o.cross, RW.len + 300 - o.along) / D2R / 1.25, gs: -Math.atan2(glideLow(s) * FT, 350 - o.along) / D2R / 0.35 }; }; // 계기의 마름모가 가운데에서 몇 눈금 벗어났는가
 // 기수를 들기 시작할 높이: 이 사람이 켜진 글쇠를 누르기까지 걸린 시간(h.lag, 배우는 동안 잰다)만큼 먼저 켜서 30피트 언저리에서 누르게 한다
 const flare = (s, x) => PRESS - (s.fpm / 60) * x.h.lag, PRESS = 35, RAISE = 3;
-// 낮아질수록 손을 덜 댄다: 170피트 아래에서는 이대로면 가운데에서 18m 넘게 벗어나 닿을 때만 옆을 고치고, 기수를 들기 2초 앞에서는 날개만 수평으로 하고, 마지막 1초는 비운다
+// 낮아질수록 손을 덜 댄다: 닿을 때쯤의 옆자리를 내다보고, 가운데에서 12m 넘게 벗어날 것 같을 때만 살짝 고친다. 기수를 들기 2초 앞에서는 날개만 수평으로 하고, 마지막 1초는 비운다
 const settle = (s, c, x) => {
   const left = (ra(s) - flare(s, x)) / Math.max(3, -s.fpm / 60); if (left < 2.2) return left < 1.1 ? {} : { ph: 0 };
-  const v = s.gs * KT * Math.sin(wrap(s.trk - RW.hdg) * D2R), far = Math.abs(onRunway(RW, s).cross + v * (left + 6)) > 18; return { ...LANDING, ...glide(s), ph: ra(s) > 170 || far ? toLine(s, x) : 0, spd: VAPP };
+  const v = s.gs * KT * Math.sin(wrap(s.trk - RW.hdg) * D2R), o = onRunway(RW, s).cross, T = Math.max(6, left + 5), at = Math.abs(o + v * T + 9.81 * Math.tan(s.roll * D2R) * 2 * T); if (at > 12) x.h.line = true; else if (at < 5) x.h.line = false;
+  const dv = -o / T - v - 9.81 * Math.tan(s.roll * D2R) * 2; return { ...LANDING, ...glide(s), ph: !x.h.line || Math.abs(dv) < 0.4 ? 0 : Math.sign(dv) * clamp(Math.abs(dv) * 3, 3.2, 8), spd: VAPP };
 };
 const down = (s, x) => { if (glideLow(s) < 70) x.h.gs = true; return x.h.gs ? glide(s) : toAlt(s, 3500); };
 const keep = (s) => (s.ias < 230 ? { gam: 5, spd: 250 } : s.law.th < 4 || s.law.th > 13 ? { gam: 5 } : {}); // 오르던 기수나 속도가 크게 벗어났을 때만 고친다
@@ -103,7 +113,7 @@ export const LESSONS = [
         cue: fly((s, c, x) => { const left = x.aim - s.altFt; if (left < Math.max(60, (s.fpm / 60) * 6)) x.near = true; return { ...CLEAN, ph: 0, ...(x.near ? { ...toAlt(s, x.aim), spd: s.ias > 265 || s.ias < 230 ? 250 : undefined } : keep(s)) }; }, (s, c, x) => (!x.near ? '올라가고 있습니다. 고도 띠를 봅니다' : Math.abs(s.fpm) < 400 ? '좋습니다. 고도가 멈췄습니다' : '손을 떼고 고도가 멈추기를 기다립니다')), ok: (s, c, x) => Math.abs(s.altFt - x.aim) < 130 && Math.abs(s.fpm) < 500, hold: 3 },
       { say: '엔진 힘으로 250 노트(시속 460 km)에 맞춥니다', key: 'KeyW KeyS', look: 'spd', sel: (x) => ({ spd: 250, alt: x.aim }), cue: fly((s, c, x) => ({ ...CLEAN, ...toAlt(s, x.aim), ph: 0, spd: 250 }), (s) => (Math.abs(s.ias - 250) < 8 ? '좋습니다. 속도가 맞았습니다' : '속도가 맞춰지기를 기다립니다')), ok: (s, c) => Math.abs(s.ias - 250) < 7 && clean(c), hold: 4 },
     ], done: ['왼쪽으로 돌고, 고도와 속도를 맞췄습니다', '이제 자동 조종이 제주 가는 길로 돌아갑니다'] },
-  { id: 'auto', name: '자동비행 맡기기', sub: '24,000 피트에서 자동 조종과 주고받기', start: { ...SC[2], st: () => ({ ...SC[2].st(), lat: 35.9, lon: 126.439, trim: 0.09 }), wp: 3 },
+  { id: 'auto', name: '자동비행 맡기기', sub: '24,000 피트에서 자동 조종과 주고받기', start: { ...SC[2], st: () => ({ ...SC[2].st(), lat: 35.9, lon: 126.439, trim: 0.107 }), c: { gear: 0, thr: 0.752 }, wp: 3 },
     lost: (s) => Math.abs(s.roll) > 55 || Math.abs(s.altFt - CRZ) > 2500,
     steps: [
       { say: '24,000 피트(7,300 m)를 직접 지켜 봅니다', key: 'ArrowUp ArrowDown', look: 'alt', sel: { spd: 290, alt: CRZ }, cue: fly((s) => ({ ...CLEAN, ...toAlt(s, CRZ), ph: 0, spd: 290 }), '좋습니다. 고도가 그대로입니다'), ok: (s, c) => Math.abs(s.altFt - CRZ) < 200 && Math.abs(s.fpm) < 500 && clean(c), hold: 8 },
@@ -112,8 +122,8 @@ export const LESSONS = [
       { say: '화살표를 누르면 곧바로 사람이 몹니다. ↓를 살짝 누릅니다', key: 'ArrowDown', look: 'fma', auto: true, sel: { spd: 290, alt: CRZ }, cue: (s, c, x) => (x.auto.on ? { k: 'ArrowDown', t: '직접 몰아 봅니다. ↓를 톡 누릅니다' } : { k: null, t: '글자가 MAN으로 바뀌었습니다. 지금은 직접 모는 중입니다' }), ok: (s, c, x) => !x.auto.on, hold: 4 },
       { say: 'A를 눌러 다시 맡깁니다', key: 'KeyA', look: 'fma', auto: true, sel: { spd: 290, alt: CRZ }, cue: fly(() => ({ ap: true }), '좋습니다. 자동 조종이 24,000 피트로 되돌립니다'), ok: (s, c, x) => x.auto.on, hold: 4 },
     ], done: ['자동 조종에 맡기고, 되찾고, 다시 맡겼습니다', '이제 자동 조종이 제주까지 갑니다'] },
-  { id: 'approach', name: '접근', sub: '제주 활주로 앞에서 속도와 자리를 맞추기', start: { ...SC[3], c2: '활주로 07, 접근', st: () => { const p = fin(25.5), q = RW.hdg - 90; return { lat: p.lat + (380 * Math.cos(q * D2R)) / 111133, lon: p.lon + (380 * Math.sin(q * D2R)) / 92900, altFt: 3500, kts: 190, hdg: RW.hdg, alpha: 4.2, elevFt: 0, trim: 0.287 }; }, c: { gear: 0, flaps: 1, thr: 0.565 } },
-    lost: (s, c) => { const o = onRunway(RW, s), low = glideLow(s); return Math.abs(s.roll) > 50 || Math.abs(o.cross) > 2600 || o.along > -2500 || low < -600 || (low > 700 && s.altFt < 3000) || (ra(s) < 500 && !steady(s, c)); },
+  { id: 'approach', name: '접근', sub: '제주 활주로 앞에서 속도와 자리를 맞추기', start: { ...SC[3], c2: '활주로 07, 접근', st: () => { const p = fin(25.5), q = RW.hdg - 90; return { lat: p.lat + (380 * Math.cos(q * D2R)) / 111133, lon: p.lon + (380 * Math.sin(q * D2R)) / 92900, altFt: 3500, kts: 190, hdg: RW.hdg, alpha: 4.2, elevFt: 0, trim: 0.287 }; }, c: { gear: 0, flaps: 1, thr: 0.436 } },
+    lost: (s, c) => { const o = onRunway(RW, s), low = glideLow(s); return Math.abs(s.roll) > 50 || Math.abs(o.cross) > 2600 || o.along > -2500 || low < -600 || (low > 700 && s.altFt < 3000) || (ra(s) < 500 && !steady(s, c)) || ra(s) < 400; },
     steps: [
       { say: '엔진 힘으로 170 노트(시속 315 km)까지 늦춥니다', key: 'KeyW KeyS', look: 'spd', sel: { spd: 170, alt: 3500 }, cue: fly((s, c, x) => ({ ...down(s, x), ph: 0, spd: 170 }), '좋습니다. 속도가 줄고 있습니다'), ok: (s) => s.ias < 178, hold: 0.5 },
       { say: 'V로 플랩을 폅니다. 천천히 날아도 뜨게 하는 날개 뒤의 판입니다', key: 'KeyV', look: 'spd', sel: { spd: 170, alt: 3500 }, cue: fly((s, c, x) => ({ ...down(s, x), ph: 0, flaps: Math.max(2, c.flaps), spd: 170 }), '플랩이 펴지고 있습니다'), ok: (s, c) => c.flaps >= 2, hold: 1 },
@@ -131,7 +141,7 @@ export const LESSONS = [
       { say: '30 피트(9 m)쯤에서 기수를 살짝 들고 힘을 끝까지 뺍니다', key: 'ArrowDown KeyS', look: 'att', sel: { spd: VAPP, alt: 3500 }, aim: (s) => s.law.th + RAISE, cue: fly((s, c, x) => { if (!x.t0) { x.t0 = true; x.h.rest = {}; x.h.gap = 0; } return { th: Math.max(x.aim, s.law.th), ph: c.thr > 0 && Math.abs(s.law.ph) < 3.5 ? undefined : 0, lever: 0 }; }, '좋습니다. 이대로 닿기를 기다립니다', { 'pitch+': '기수를 살짝 듭니다. ↓를 누릅니다' }), ok: (s) => s.ground, hold: 0.4 },
       { say: 'R로 역추력을 켭니다. 엔진 바람을 앞으로 돌려 속도를 줄입니다', key: 'KeyR', look: 'spd', sel: { spd: VAPP, alt: 3500 }, cue: fly((s) => ({ rev: s.gs > 60, steer: RW })), ok: (s, c) => c.rev === 1 || (s.ground && s.gs < 60), hold: 0.3 },
       { say: 'Space로 브레이크를 눌러 가운데 선 위에서 멈춥니다', key: 'Space', look: 'spd', sel: { spd: 0, alt: 3500 }, cue: fly(() => ({ steer: RW, brake: true })), ok: (s) => s.ground && s.gs < 1.5, hold: 0.5 },
-    ], done: ['제주에 내려 활주로 위에 멈췄습니다', '다섯 단계의 끝입니다'] },
+    ], done: ['제주에 내려 활주로 위에 멈췄습니다', '조종 배우기 일곱 장의 끝입니다'] },
 ];
 
 const HANDOFF = '지금은 자동 조종입니다. 화살표를 누르면 다시 직접 조종합니다';

@@ -12,6 +12,8 @@
 
 - 원본: `public/jsbsim/aircraft/A320/A320.orig.xml`. 파일 머리에 교육과 오락용이며 이 모형을 팔 수 없다고 적혀 있습니다. GPL 이 아니라 이 조건을 따릅니다.
 - 고친 것(2026-12-26): `A320.xml` 에서 승강타 힘과 플랩 양력을 `tools/tunefdm.mjs` 로 보정했습니다.
+- 고친 것(2026-12-27): `A320.xml` 의 저항과 `engine/CFM56_5.xml` 의 추력을 공개 성능 모형 OpenAP(https://openap.dev, LGPL-3.0)의 A320, CFM56-5-A1 값으로 바꿨고, 같은 곳에서 뽑은 연료 표를 `src/sim.js` 에 넣었습니다. 바꾸는 도구는 `tools/calibrate.py` 이고, OpenAP 의 코드는 넣지 않았습니다.
+- `src/valid-data.js` 의 견줌 값은 WRAP(Sun 등 2019)의 A320 숫자를 인용한 것입니다. `tools/verify_data.py` 가 모읍니다.
 - JSBSim 의 허락 원문은 `public/jsbsim/LICENSE-JSBSim.txt` 에 있습니다. 브라우저용 꾸러미는 npm 의 `@0x62/jsbsim-wasm` 1.2.4-beta.4 를 고치지 않고 씁니다. 그에 해당하는 소스 전체는 [v1.0.0 릴리스](https://github.com/daniel8824-del/gimpo-to-jeju/releases/tag/v1.0.0)의 `jsbsim-wasm-6c09d24-source.tar.gz`(고침 파일, 짓는 대본)와 `JSBSim-1a2e114-source.tar.gz`(JSBSim, `vendor/jsbsim` 자리에 풀어 넣음)입니다. 원래 자리는 https://github.com/0x62/jsbsim-wasm/tree/6c09d246ac31a6aa6643608c611a5cdb24231d44 입니다.
 
 ## 위성 사진과 지형
