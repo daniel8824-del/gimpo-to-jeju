@@ -2,7 +2,9 @@
 import { wrap, onRunway, GMP } from './geo.js';
 import { V1, VR, V2 } from './auto.js';
 const KEY = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', KeyW: 'W', KeyS: 'S', KeyT: 'T', KeyQ: 'Q', KeyE: 'E', KeyG: 'G', KeyA: 'A', KeyB: 'B', KeyF: 'F', KeyR: 'R', KeyV: 'V', Space: '스페이스' };
-const R = Math.round, HD = GMP.rw.hdg, CH = ['하늘에서', '땅에서', '이륙', '선회', '자동비행', '접근', '착륙'];
+const R = Math.round, HD = GMP.rw.hdg, CH = ['하늘에서', '땅에서', '이륙', '이륙 연습', '선회', '자동비행', '접근', '착륙'];
+// 마친 장. 이 브라우저에만 남긴다
+export const passed = { key: 'gimpo-learn-1', all: CH.length, get() { try { return new Set(JSON.parse(localStorage.getItem(this.key)) || []); } catch { return this.mem ?? new Set(); } }, add(n) { const s = this.mem = this.get().add(n); try { localStorage.setItem(this.key, JSON.stringify([...s])); } catch { /* 저장이 막힌 곳에서는 이번에만 기억한다 */ } } };
 // 계기 그림에서 볼 곳: [화면, 왼쪽, 위, 너비, 높이]
 const ATT = ['pfd', 136, 155, 308, 360], SPD = ['pfd', 18, 146, 122, 378], ALT = ['pfd', 460, 146, 114, 378], BANK = ['pfd', 136, 145, 308, 75], HDG = ['pfd', 138, 556, 304, 66], ENG = ['ew', 10, 10, 420, 330];
 const stay = (x, ok, dt, need) => { x.ok = ok ? (x.ok || 0) + dt : 0; return x.ok > need; };
@@ -34,7 +36,7 @@ export const STEPS = [
   { ch: 2, wait: 'ArrowDown', t: '③ 지금 기수를 듭니다', see: ATT, p: '143노트입니다. 확 당기지 않고 1초에 3도쯤, 15도까지 듭니다. 누르고 있으면 알맞은 빠르기로 올라갑니다.', cue: (s) => (s.law.th < 13.5 ? ['↓를 누르고 있다가 15도에서 놓으세요', 'ArrowDown'] : s.law.th > 16.5 ? ['조금 높습니다. ↑를 짧게', 'ArrowUp'] : ['좋습니다. 15도를 지키세요', null]), ok: (s) => !s.ground && s.fpm > 500 && s.aglFt > 90 && s.pitch > 10 },
   { ch: 2, wait: 'KeyG', t: '④ 바퀴 접기', see: ALT, p: '떠올랐습니다. 높이가 늘고 있는 것을 확인한 다음에 바퀴를 접습니다. 바퀴는 공기를 많이 막아서, 접으면 더 잘 올라갑니다.', cue: () => ['G를 한 번 누르세요', 'KeyG'], ok: (s, c) => !c.gear },
   { ch: 2, t: '1,500피트까지 오르기', see: ATT, p: `기수 15도쯤을 지키고, 속도가 ${V2}노트보다 느려지면 기수를 조금 낮춥니다.`, cue: (s) => (s.ias < V2 ? ['느립니다. ↑를 짧게 눌러 기수를 낮추세요', 'ArrowUp'] : s.law.th < 13 ? ['↓를 짧게 눌러 15도까지 드세요', 'ArrowDown'] : s.law.th > 17 ? ['높습니다. ↑를 짧게', 'ArrowUp'] : Math.abs(s.law.ph) > 4 ? [(s.law.ph > 0 ? '←' : '→') + '를 짧게 눌러 날개를 수평으로', s.law.ph > 0 ? 'ArrowLeft' : 'ArrowRight'] : ['좋습니다. 지금 ' + R(s.aglFt / 50) * 50 + '피트', null]), ok: (s) => s.aglFt > 1500 },
-  { ch: 2, stop: 1, end: 1, t: '이륙했습니다', p: () => '도움을 받아 첫 이륙을 마쳤습니다. 이제 멈춤 없이 처음부터 끝까지 이륙해 보세요. 한 줄 조언은 계속 나옵니다. 또는 선회부터 착륙까지 이어서 배울 수 있습니다.' + (matchMedia('(pointer: coarse)').matches ? ' 멈춤 없는 비행은 키보드나 게임패드가 있어야 합니다.' : '') },
+  { ch: 2, stop: 1, end: 1, t: '이륙했습니다', p: () => '도움을 받아 첫 이륙을 마쳤습니다. 다음 장에서는 멈춤 없이 처음부터 끝까지 이륙합니다. 노란 글쇠에 불이 켜지면 누르고, 꺼지면 떼세요.' + (matchMedia('(pointer: coarse)').matches ? ' 멈춤 없는 비행은 키보드나 게임패드가 있어야 합니다.' : '') },
 ];
 export const el = (t, p = {}, ...k) => { const o = Object.assign(document.createElement(t), p); o.append(...k.filter((q) => q != null)); return o; };
 const press = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true }));
@@ -45,8 +47,8 @@ export class Tutor {
   get S() { return STEPS[this.n]; }
   // 지금 비행을 멈춰 둘 것인가
   get hold() { const S = this.S; return !this.live || !!S.stop || !!S.ask || (!!S.wait && !this.x?.go); }
-  start(ch) { this.to(STEPS.findIndex((q) => q.ch === ch), true); }
-  to(n, fresh) { const was = STEPS[this.n].ch; this.n = n; this.x = null; this.live = !fresh && STEPS[n].ch === was; this.draw(); if (!this.live) { this.load(STEPS[n].ch); } }
+  start(ch) { this.skipped = false; this.to(STEPS.findIndex((q) => q.ch === ch), true); }
+  to(n, fresh) { const was = STEPS[this.n].ch; if (!fresh && n > this.n && (STEPS[n].ch !== was || STEPS[n].end)) { if (!this.skipped) passed.add(was); this.skipped = false; } this.n = n; this.x = null; this.live = !fresh && STEPS[n].ch === was; this.draw(); if (!this.live) { this.load(STEPS[n].ch); } }
   ready() { this.live = true; this.x = null; }
   next() { if (this.live && this.n < STEPS.length - 1) this.to(this.n + 1); }
   // 땅에 부딪히거나 너무 낮아지면 그 자리(이륙은 처음)에서 다시
@@ -62,12 +64,12 @@ export class Tutor {
   }
   cue(k) { const id = k ? k.join() : ''; if (id === this.cid) return; this.cid = id; const b = this.root.querySelector('.cue'); if (!b) return; if (!k) { b.replaceChildren(); return; } const code = k[1], p = b.querySelector('p'); if (p && b.dataset.key === (code || '')) { p.textContent = k[0]; return; } b.dataset.key = code || ''; b.replaceChildren(...[code && el('button', { className: 'cap', textContent: KEY[code], ariaLabel: KEY[code] + ' 키', onpointerdown: (e) => { e.preventDefault(); held = code; press(code, true); } }), el('p', { textContent: k[0] })].filter(Boolean)); }
   pic() { const S = this.S, v = this.root.querySelector('canvas'); if (!v || !S.see) return; const [w, x, y, W, H] = S.see, src = this.scr()?.[w]?.cv; if (!src) return; const g = v.getContext('2d'), k = v.width / 640, h = v.height; g.fillStyle = '#04070a'; g.fillRect(0, 0, v.width, h); g.drawImage(src, 0, 0, src.width, src.width * (h / v.width), 0, 0, v.width, h); g.strokeStyle = '#ffcf87'; g.lineWidth = 5; g.strokeRect(x * k, y * k, W * k, H * k); }
-  // 장을 고르는 줄. 앞의 셋은 여기, 뒤의 넷은 guide.js 가 맡는다
-  nav(ch) { return el('nav', { ariaLabel: '배우는 순서' }, ...CH.map((t, n) => { const b = el('button', { textContent: n + 1 + '. ' + t, onclick: () => this.go('chapter', n) }); if (n === ch) b.setAttribute('aria-current', 'step'); return b; })); }
+  // 장을 고르는 줄. 앞의 셋은 여기, 뒤의 다섯은 guide.js 가 맡는다
+  nav(ch) { const done = passed.get(); return el('nav', { ariaLabel: '배우는 순서' }, ...CH.map((t, n) => { const ok = done.has(n), b = el('button', { textContent: n + 1 + '. ' + t, className: ok ? 'done' : '', title: ok ? '마침' : '', onclick: () => this.go('chapter', n) }); if (ok) b.setAttribute('aria-label', n + 1 + '. ' + t + ', 마침'); if (n === ch) b.setAttribute('aria-current', 'step'); return b; })); }
   draw() {
     const S = this.S, stops = STEPS.filter((q) => q.ch === S.ch), i = stops.indexOf(S); this.cid = null; const btn = (textContent, onclick, className = '') => el('button', { textContent, onclick, className });
     const nav = this.nav(S.ch);
-    const row = S.end ? [el('button', { className: 'main', textContent: '멈춤 없이 이륙하기' }), btn('다음: 선회', () => this.go('chapter', 3)), btn('이륙만 다시 배우기', () => this.start(2))] : S.stop ? [btn('다음 (Enter)', () => this.next(), 'main')] : S.ask ? S.ask.map((t) => btn(t, () => { this.m.guess = t; this.next(); })) : [btn('이 단계 건너뛰기', () => this.next(), 'skip')]; if (S.end) row[0].dataset.start = 'takeoff';
+    const row = S.end ? [btn('다음: 이륙 연습', () => this.go('chapter', 3), 'main'), btn('이륙 다시 배우기', () => this.start(2))] : S.stop ? [btn('다음 (Enter)', () => this.next(), 'main')] : S.ask ? S.ask.map((t) => btn(t, () => { this.m.guess = t; this.next(); })) : [btn('이 단계 건너뛰기', () => { this.skipped = true; this.next(); }, 'skip')];
     this.root.replaceChildren(...[nav, this.say && el('p', { className: 'oops', textContent: this.say }), el('small', { textContent: `${i + 1} / ${stops.length}` }), el('h2', { textContent: S.t }), el('p', { textContent: typeof S.p === 'function' ? S.p(this.m) : S.p }), el('div', { className: 'cue' }), S.see && el('canvas', { width: 640, height: 640, ariaLabel: '조종석 화면을 크게 옮긴 그림' }), el('div', { className: 'row' }, ...row)].filter(Boolean)); this.say = ''; this.root.hidden = false; this.root.scrollTop = 0;
   }
   // 조종석의 진짜 화면에 테두리를 친다. box 는 화면 위의 네모(px) 또는 null

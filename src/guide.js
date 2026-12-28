@@ -1,7 +1,7 @@
-// 이어 배우기: 선회, 자동비행, 접근, 착륙. 저장소의 배우기(lesson.js)가 정한 할 일과 글쇠를 조종 배우기와 같은 칸에 보여 준다
-import { Tutor, el } from './tutor.js';
+// 이어 배우기: 이륙 연습, 선회, 자동비행, 접근, 착륙. 저장소의 배우기(lesson.js)가 정한 할 일과 글쇠를 조종 배우기와 같은 칸에 보여 준다
+import { Tutor, el, passed } from './tutor.js';
 import { LESSONS, Lesson } from './lesson.js';
-export const MORE = LESSONS.filter((L) => L.id !== 'takeoff'); // 이륙은 조종 배우기의 셋째 장에서 멈춰 가며 가르친다
+export const MORE = LESSONS; // 이륙은 셋째 장에서 멈춰 가며 배우고, 여기서는 멈춤 없이 해 본다
 // 볼 곳: 비행 계기 그림 위의 자리
 const LOOK = { spd: [18, 146, 122, 378], alt: [460, 146, 114, 378], att: [136, 150, 308, 372], hdg: [138, 556, 304, 66], loc: [168, 523, 244, 44], gs: [430, 213, 44, 244], both: [168, 213, 306, 354], fma: [10, 10, 418, 46] };
 export class Guide extends Tutor {
@@ -13,7 +13,7 @@ export class Guide extends Tutor {
   again() { this.say = '땅에 부딪혔습니다. 이 장을 처음부터 다시 합니다'; this.start(this.n); }
   key() {}
   // 계산 한 걸음마다. 마치는 순간 true 를 돌려준다
-  step(s, c, auto, dt) { const L = this.les; if (!L || L.end) return false; L.update(s, c, auto, dt); if (L.sel) Object.assign(auto.sel, L.sel); return L.end; }
+  step(s, c, auto, dt) { const L = this.les; if (!L || L.end) return false; L.update(s, c, auto, dt); if (L.sel) Object.assign(auto.sel, L.sel); if (L.end) passed.add(this.n + 3); return L.end; }
   tick() {
     const L = this.les; if (!L) return; const id = [L.i, L.lost, L.say].join(); if (id !== this.id) { this.id = id; this.draw(); }
     this.cue(L.end ? null : [L.cue.t, L.cue.k]); this.pic();

@@ -93,7 +93,7 @@ const letter = (where, w) => `${where} ${w}: 자동 조종이 ${FMA[w] ?? '맡�
 
 // 단계: 어디서 시작하고(start 는 장면의 한 줄), 어떤 걸음을 밟는가. lost 는 이번에는 어렵겠다고 말할 때
 export const LESSONS = [
-  { id: 'takeoff', name: '이륙', sub: '김포 활주로에서 떠올라 1,500 피트까지', start: { ...SC[0] },
+  { id: 'takeoff', name: '이륙 연습', sub: '김포 활주로에서 떠올라 1,500 피트까지', start: { ...SC[0] },
     lost: (s) => Math.abs(s.roll) > 50 || (s.ground && (Math.abs(onRunway(GMP.rw, s).cross) > 19 || onRunway(GMP.rw, s).along > 2900)),
     steps: [
       { say: 'W를 눌러 엔진 힘을 끝까지 올립니다', key: 'KeyW', look: null, sel: { spd: VR, alt: 1500 }, cue: fly(() => ({ steer: GMP.rw, lever: 1 }), '좋습니다. 엔진이 힘을 내고 있습니다'), ok: (s, c) => c.thr > 0.97, hold: 0.5 },
@@ -141,7 +141,7 @@ export const LESSONS = [
       { say: '30 피트(9 m)쯤에서 기수를 살짝 들고 힘을 끝까지 뺍니다', key: 'ArrowDown KeyS', look: 'att', sel: { spd: VAPP, alt: 3500 }, aim: (s) => s.law.th + RAISE, cue: fly((s, c, x) => { if (!x.t0) { x.t0 = true; x.h.rest = {}; x.h.gap = 0; } return { th: Math.max(x.aim, s.law.th), ph: c.thr > 0 && Math.abs(s.law.ph) < 3.5 ? undefined : 0, lever: 0 }; }, '좋습니다. 이대로 닿기를 기다립니다', { 'pitch+': '기수를 살짝 듭니다. ↓를 누릅니다' }), ok: (s) => s.ground, hold: 0.4 },
       { say: 'R로 역추력을 켭니다. 엔진 바람을 앞으로 돌려 속도를 줄입니다', key: 'KeyR', look: 'spd', sel: { spd: VAPP, alt: 3500 }, cue: fly((s) => ({ rev: s.gs > 60, steer: RW })), ok: (s, c) => c.rev === 1 || (s.ground && s.gs < 60), hold: 0.3 },
       { say: 'Space로 브레이크를 눌러 가운데 선 위에서 멈춥니다', key: 'Space', look: 'spd', sel: { spd: 0, alt: 3500 }, cue: fly(() => ({ steer: RW, brake: true })), ok: (s) => s.ground && s.gs < 1.5, hold: 0.5 },
-    ], done: ['제주에 내려 활주로 위에 멈췄습니다', '조종 배우기 일곱 장의 끝입니다'] },
+    ], done: ['제주에 내려 활주로 위에 멈췄습니다', '조종 배우기 여덟 장의 끝입니다'] },
 ];
 
 const HANDOFF = '지금은 자동 조종입니다. 화살표를 누르면 다시 직접 조종합니다';
